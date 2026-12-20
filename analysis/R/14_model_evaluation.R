@@ -98,9 +98,9 @@ ppc3 <- read_csv("outputs/diagnostics/v04_m3_ppc.csv", show_col_types = FALSE) %
          region = str_replace(region, " \\(chest/abdomen\\)", ""), region = factor(region, levels = rev(unique(region))))
 pE <- ggplot(ppc3, aes(y = region)) +
   geom_errorbarh(aes(xmin = lo, xmax = hi), height = .3, colour = col_post, alpha = .7) +
-  geom_point(aes(x = obs), size = 1.4, colour = col_obs) + facet_wrap(~ block, nrow = 1, scales = "free_x") +
-  labs(x = "Cases in each region (observed point; 95% posterior predictive interval)", y = NULL, tag = "E",
-       subtitle = sprintf("Body-map model: %d of %d region-by-period counts inside their 95%% interval", sum(ppc3$inside), nrow(ppc3))) +
+  geom_point(aes(x = obs), size = 1.4, colour = col_obs) + facet_wrap(~ block, nrow = 2, scales = "free_x") +
+  labs(x = "Cases in each region (point = observed;\nbar = 95% posterior predictive interval)", y = NULL, tag = "E",
+       subtitle = sprintf("Body-map model: %d of %d counts inside\ntheir 95%% interval", sum(ppc3$inside), nrow(ppc3))) +
   theme_pub() + theme(axis.text.x = element_text(size = 7))
 
 # ---- (F) Body-map prior sensitivity: change 2010 to 2025 ----------------------------------------------
@@ -113,12 +113,13 @@ pF <- ggplot(psens, aes(100 * med, region, colour = prior)) +
   geom_errorbarh(aes(xmin = 100 * lo, xmax = 100 * hi), height = .25, position = position_dodge(width = .6)) +
   geom_point(size = 1.8, position = position_dodge(width = .6)) +
   scale_colour_manual(values = c(col_grey, col_post), name = NULL) +
-  labs(x = "Change in share, 2010 to 2025 (percentage points)", y = NULL, tag = "F",
+  labs(x = "Change in share, 2010 to 2025\n(percentage points)", y = NULL, tag = "F",
        subtitle = "Prior sensitivity of the body-map trends") + theme_pub()
 
-fig <- (pA | pBp) / (pC | pD) / pE / pF + plot_layout(heights = c(1, .8, .8, 1))
-ggsave(file.path(OUT, "fig_model_evaluation.pdf"), fig, width = 8.5, height = 13)
-ggsave(file.path(OUT, "fig_model_evaluation.png"), fig, width = 8.5, height = 13, dpi = 300, bg = "white")
+pF <- pF + theme(legend.position = "bottom", legend.direction = "vertical")
+fig <- (pA | pBp) / (pC | pD) / (pE | pF) + plot_layout(heights = c(1, .8, 1.25))
+ggsave(file.path(OUT, "fig_model_evaluation.pdf"), fig, width = 10, height = 10.5)
+ggsave(file.path(OUT, "fig_model_evaluation.png"), fig, width = 10, height = 10.5, dpi = 300, bg = "white")
 
 # ---- Supplement: rank plots and Pareto k ---------------------------------------------------------------
 color_scheme_set("blue")
