@@ -1,0 +1,5 @@
+model,elpd_diff,se_diff,elpd_loo
+era_slopes,0,0,-355.54
+era,-1.21,1.21,-356.75
+smooth,-11.82,4.43,-367.36
+trend,-18.02,5.87,-373.57

@@ -1,0 +1,3 @@
+prior,observed_total,q50_total_cases,q95_total_cases,p_over_1e5_cases
+weakly informative,418,3563,59011,0.02425
+vague,418,0,11010249677081,0.101

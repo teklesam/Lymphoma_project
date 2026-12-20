@@ -1,0 +1,22 @@
+prior,quantity,med,lo,hi,p_decrease
+"N(0,0.5)",Deep nodes: change in share 2010-14 -> 2023-25,-0.034,-0.091,0.019,0.903
+"N(0,1) primary",Deep nodes: change in share 2010-14 -> 2023-25,-0.086,-0.171,-0.017,0.992
+"N(0,2.5) vague",Deep nodes: change in share 2010-14 -> 2023-25,-0.152,-0.255,-0.064,1
+"N(0,0.5)",multi_region OR 2021-23 vs pre-2021,1.518,0.901,2.482,NA
+"N(0,0.5)",multi_region OR 2024-25 vs pre-2021,1.428,0.732,2.73,NA
+"N(0,1)",multi_region OR 2021-23 vs pre-2021,2.105,1.072,4.19,NA
+"N(0,1)",multi_region OR 2024-25 vs pre-2021,2.215,0.871,5.906,NA
+"N(0,2.5)",multi_region OR 2021-23 vs pre-2021,2.971,1.317,7.07,NA
+"N(0,2.5)",multi_region OR 2024-25 vs pre-2021,3.6,1.1,11.726,NA
+"N(0,0.5)",b_symptoms OR 2021-23 vs pre-2021,2.022,1.155,3.615,NA
+"N(0,0.5)",b_symptoms OR 2024-25 vs pre-2021,0.902,0.43,1.869,NA
+"N(0,1)",b_symptoms OR 2021-23 vs pre-2021,2.258,1.075,5.209,NA
+"N(0,1)",b_symptoms OR 2024-25 vs pre-2021,0.837,0.268,2.533,NA
+"N(0,2.5)",b_symptoms OR 2021-23 vs pre-2021,2.404,0.855,6.942,NA
+"N(0,2.5)",b_symptoms OR 2024-25 vs pre-2021,0.813,0.178,3.816,NA
+"N(0,0.5)",both_sides OR 2021-23 vs pre-2021,0.811,0.422,1.575,NA
+"N(0,0.5)",both_sides OR 2024-25 vs pre-2021,2.601,1.242,5.584,NA
+"N(0,1)",both_sides OR 2021-23 vs pre-2021,1.037,0.388,2.733,NA
+"N(0,1)",both_sides OR 2024-25 vs pre-2021,5.451,1.692,17.889,NA
+"N(0,2.5)",both_sides OR 2021-23 vs pre-2021,2.455,0.566,12.574,NA
+"N(0,2.5)",both_sides OR 2024-25 vs pre-2021,22.706,3.319,175.807,NA

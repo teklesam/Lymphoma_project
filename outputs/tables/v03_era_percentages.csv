@@ -1,0 +1,25 @@
+outcome,label,group,era,med,lo,hi,obs_pct,n_era
+extranodal,Sampled outside a lymph node (extranodal),Where disease was sampled,2010-20,26.394387432947113,19.431205220898928,33.66912458298909,26.5625,128
+extranodal,Sampled outside a lymph node (extranodal),Where disease was sampled,2021-23,21.024864781539062,14.897057215633199,27.88662902500805,19.863013698630137,146
+extranodal,Sampled outside a lymph node (extranodal),Where disease was sampled,2024-25,25.99517191422793,17.94898259750459,35.61521258967949,27.27272727272727,77
+multi_region,"Nodes in two or more regions, or 'generalised'*",Extent recorded in the request form,2010-20,42.17463475052199,34.787464206173674,49.40008066727617,37.16216216216216,148
+multi_region,"Nodes in two or more regions, or 'generalised'*",Extent recorded in the request form,2021-23,48.10873380663898,41.134517962273314,55.58602286006368,49.685534591194966,159
+multi_region,"Nodes in two or more regions, or 'generalised'*",Extent recorded in the request form,2024-25,44.973891400916926,32.26090593452914,60.30942612038037,57.89473684210527,38
+both_sides,Nodes above and below the diaphragm*,Extent recorded in the request form,2010-20,6.837965010028061,3.5895452455497816,11.979908551401525,4.72972972972973,148
+both_sides,Nodes above and below the diaphragm*,Extent recorded in the request form,2021-23,6.274586329195746,3.448782906126058,10.480954544983101,6.289308176100629,159
+both_sides,Nodes above and below the diaphragm*,Extent recorded in the request form,2024-25,23.38746158213101,12.965642997554255,36.98474395710569,34.21052631578947,38
+b_symptoms,"Fever, night sweats or weight loss recorded*",Extent recorded in the request form,2010-20,12.399954812839642,7.842697774346323,18.028397103906848,11.486486486486488,148
+b_symptoms,"Fever, night sweats or weight loss recorded*",Extent recorded in the request form,2021-23,29.89955461004031,23.720849252704994,37.49407097753208,30.81761006289308,159
+b_symptoms,"Fever, night sweats or weight loss recorded*",Extent recorded in the request form,2024-25,15.948305370380137,7.632323384424161,27.866916336463525,18.421052631578945,38
+organomegaly,Enlarged spleen or liver recorded*,Extent recorded in the request form,2010-20,2.2481847686343075,0.772105705945526,5.212373085336142,1.3513513513513513,148
+organomegaly,Enlarged spleen or liver recorded*,Extent recorded in the request form,2021-23,7.721282974162517,4.373790263979748,12.365162769196054,8.176100628930817,159
+organomegaly,Enlarged spleen or liver recorded*,Extent recorded in the request form,2024-25,2.7197741053843365,0.576078746836644,9.081047538992523,2.631578947368421,38
+fna_only,Diagnosed on needle cytology only (no biopsy),Diagnostic precision,2010-20,47.55285985944539,40.25321459755777,54.983072592047996,47.79874213836478,159
+fna_only,Diagnosed on needle cytology only (no biopsy),Diagnostic precision,2021-23,60.13740627718082,52.90686576914825,67.05135844928488,59.876543209876544,162
+fna_only,Diagnosed on needle cytology only (no biopsy),Diagnostic precision,2024-25,43.093872900281,33.59583499867615,52.316452316478376,42.70833333333333,96
+nos,Lymphoma without a subtype (non-Hodgkin / unspecified),Diagnostic precision,2010-20,61.94890926419137,54.317830674476824,70.18547667985042,62.328767123287676,146
+nos,Lymphoma without a subtype (non-Hodgkin / unspecified),Diagnostic precision,2021-23,80.09722107503188,73.27949994399472,86.02181575489111,80.59701492537313,134
+nos,Lymphoma without a subtype (non-Hodgkin / unspecified),Diagnostic precision,2024-25,75.86996062923656,66.61827535692835,83.71144757184857,74.44444444444444,90
+grade_recorded,Grade recorded (non-Hodgkin),Diagnostic precision,2010-20,5.064979076948818,2.4541927831981822,9.2895443415984,3.4246575342465753,146
+grade_recorded,Grade recorded (non-Hodgkin),Diagnostic precision,2021-23,30.885927963299,23.678501602996786,38.6980040850987,30.82706766917293,133
+grade_recorded,Grade recorded (non-Hodgkin),Diagnostic precision,2024-25,23.841921015406186,16.789161202958972,32.75076142445712,26.666666666666668,90

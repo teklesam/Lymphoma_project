@@ -1,0 +1,29 @@
+block,region,obs,lo,hi,inside
+"(2009,2013]",Head & neck nodes,18,14,29,TRUE
+"(2009,2013]",Axillary nodes,1,0,6,TRUE
+"(2009,2013]",Inguinal nodes,0,0,5,TRUE
+"(2009,2013]",Deep nodes (chest/abdomen),9,1,11,TRUE
+"(2009,2013]",Extranodal: GI,5,0,9,TRUE
+"(2009,2013]",Extranodal: other organs/skin,9,2,13,TRUE
+"(2009,2013]",Serous effusion,0,0,3,TRUE
+"(2013,2017]",Head & neck nodes,24,13,26,TRUE
+"(2013,2017]",Axillary nodes,3,0,5,TRUE
+"(2013,2017]",Inguinal nodes,3,0,5,TRUE
+"(2013,2017]",Deep nodes (chest/abdomen),1,0,6.024999999999977,TRUE
+"(2013,2017]",Extranodal: GI,2,0,7,TRUE
+"(2013,2017]",Extranodal: other organs/skin,2,1,10,TRUE
+"(2013,2017]",Serous effusion,0,0,3,TRUE
+"(2017,2021]",Head & neck nodes,54,44,66,TRUE
+"(2017,2021]",Axillary nodes,5,1.9750000000000014,12,TRUE
+"(2017,2021]",Inguinal nodes,8,1,13,TRUE
+"(2017,2021]",Deep nodes (chest/abdomen),2,0,9,TRUE
+"(2017,2021]",Extranodal: GI,9,3,15,TRUE
+"(2017,2021]",Extranodal: other organs/skin,16,6,21,TRUE
+"(2017,2021]",Serous effusion,1,0,7,TRUE
+"(2021,2025]",Head & neck nodes,90,72.975,103,TRUE
+"(2021,2025]",Axillary nodes,12,3,19,TRUE
+"(2021,2025]",Inguinal nodes,6,2,15,TRUE
+"(2021,2025]",Deep nodes (chest/abdomen),5,1,13,TRUE
+"(2021,2025]",Extranodal: GI,13,6,23,TRUE
+"(2021,2025]",Extranodal: other organs/skin,20,12,32,TRUE
+"(2021,2025]",Serous effusion,7,1,11,TRUE

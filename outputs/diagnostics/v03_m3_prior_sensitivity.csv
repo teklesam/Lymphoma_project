@@ -1,0 +1,22 @@
+prior,region,med,p_increase
+tight,Head & neck nodes,0.13100257732613674,0.947
+tight,Axillary nodes,0.027171383826912383,0.789
+tight,Inguinal nodes,0.013962132232368599,0.7225
+tight,Deep nodes (chest/abdomen),-0.13403964437657806,0.0055
+tight,Extranodal: GI,-0.013535002780841306,0.393
+tight,Extranodal: other organs/skin,-0.03638241615532391,0.2725
+tight,Serous effusion,0.026896368215538966,0.9225
+primary,Head & neck nodes,0.18472261352202018,0.975
+primary,Axillary nodes,0.03555907089560065,0.829
+primary,Inguinal nodes,0.016796323489236292,0.793
+primary,Deep nodes (chest/abdomen),-0.17456039006755641,0
+primary,Extranodal: GI,-0.027465165808372265,0.3295
+primary,Extranodal: other organs/skin,-0.045677194082607175,0.2365
+primary,Serous effusion,0.03418458436888184,0.9615
+wide,Head & neck nodes,0.22828052356531875,0.988
+wide,Axillary nodes,0.042300616943980074,0.873
+wide,Inguinal nodes,0.018200663014586886,0.82
+wide,Deep nodes (chest/abdomen),-0.20316165380412027,0
+wide,Extranodal: GI,-0.047638656588195265,0.231
+wide,Extranodal: other organs/skin,-0.05124570289835647,0.2265
+wide,Serous effusion,0.041835988112335736,0.977

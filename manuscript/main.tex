@@ -1,0 +1,807 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage[numbers,sort&compress,super]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.multipart,calc}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+\newcommand{\chk}[1]{\textcolor{red}{[CHECK: #1]}}
+\newcommand{\pr}{\Pr}
+\setstretch{1.4}
+\linenumbers
+
+\title{Lymphoma diagnosed at Eritrea's national pathology laboratory, 2010--2025: a Bayesian analysis of incidence, presentation on the body and the effect of diagnostic capacity}
+
+\author{Samuel Tekle\textsuperscript{1}\chk{affiliation(s)},
+Meron Tesfay Kahsay\textsuperscript{2},\\
+Huruy Tesfahiwet\textsuperscript{2}\chk{confirm co-author and order},
+Feven \chk{surname}\textsuperscript{2}\\[4pt]
+\small\textsuperscript{1}\chk{Samuel's affiliation}\quad
+\textsuperscript{2}Department of Pathology, National Health Laboratory, Asmara, Eritrea\\[2pt]
+\small Corresponding author: Samuel Tekle \chk{email for correspondence}}
+\date{Draft v0.1, 20 December 2026}
+
+\begin{document}
+\maketitle
+
+% =====================================================================
+\section*{Abstract}
+\paragraph{Purpose.}
+Eritrea has no cancer registry, so GLOBOCAN estimates its lymphoma burden
+from neighbouring countries. The National Health Laboratory (NHL) in Asmara
+is the only pathology service in the country. We used its records to measure
+how often lymphoma is diagnosed, where on the body it is found, and how much
+of the change over time reflects the laboratory rather than the disease.
+
+\paragraph{Methods.}
+We included all 433 lymphomas confirmed at the NHL from 2010 to 2025.
+We fitted Bayesian models in Stan: a negative binomial model of incidence with
+penalised B-splines in age and calendar year and explicit steps for changes in
+recording, a categorical model of the body region sampled, and logistic
+models for markers of disease extent and diagnostic precision. Every model
+went through the same workflow: priors set on a clinical scale and checked by
+prior predictive simulation, convergence checks, posterior predictive checks,
+leave-one-out cross-validation and prior sensitivity analysis.
+
+\paragraph{Results.}
+From 2021, the NHL confirmed 36 to 62 lymphomas a year, an age-standardised
+rate of about 2 per 100,000. This is about a third of the 148 cases a year that
+GLOBOCAN assigns to Eritrea. The recorded rate rose 3.1-fold in 2021 (95\%
+credible interval [CrI] 2.0 to 5.2), when the laboratory database became fully
+functional and services resumed after COVID-19 restrictions. A model without
+this step predicted the data clearly worse (difference in expected log
+predictive density $-10.5$, SE 3.8). Once the step was modelled, the underlying
+trend was flat: $-0.4\%$ a year (95\% CrI $-4.8$ to 3.9). Men had 1.9 times the
+rate of non-Hodgkin lymphoma seen in women (1.5 to 2.3). Just over half of all
+lymphomas were sampled from head and neck nodes, in women (56\%) and men (58\%)
+alike. The body map was stable over 16 years, apart from a probable fall in
+deep-node samples whose size depended on the prior. Three in four non-Hodgkin
+lymphomas had no subtype.
+
+\paragraph{Conclusion.}
+Confirmed lymphoma in Eritrea is far below the borrowed estimate, and the
+recent rise follows diagnostic capacity, not disease. Immunohistochemistry is
+the missing step for subtyping. Eritrea's own pathology data should replace
+borrowed estimates.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} lymphoma; Eritrea; sub-Saharan Africa; incidence;
+pathology capacity; Bayesian workflow; penalised splines; GLOBOCAN
+
+% =====================================================================
+\section*{Context summary}
+\noindent\textbf{Key objective.} How often is lymphoma diagnosed in Eritrea,
+where on the body is it found, and does the recent rise reflect disease or
+diagnostic capacity?
+
+\noindent\textbf{Knowledge generated.} Sixteen years of national pathology
+records show about 2 confirmed lymphomas per 100,000 people a year, a third of
+the modelled GLOBOCAN figure. The 2021 rise is a step that matches changes in
+the laboratory, and the trend beneath it is flat. Three quarters of
+non-Hodgkin lymphomas are never subtyped.
+
+\noindent\textbf{Relevance.} Countries without a registry can measure a floor
+for lymphoma incidence from their own pathology service, if they model
+changes in recording openly. In Eritrea, investment in immunohistochemistry
+would do more for lymphoma care than any change in case counts suggests.
+
+\clearpage
+% =====================================================================
+\section{Introduction}
+
+Lymphoma is one of the cancers that most depends on the pathologist. The
+diagnosis needs tissue or cells, and treatment depends on the subtype, which
+needs immunohistochemistry (IHC) and often flow cytometry
+\cite{alaggio2022who}. In much of sub-Saharan Africa these tools are scarce.
+Pathology coverage is at best a tenth of that in high-income countries
+\cite{adesina2013pathology}, and the number of pathologists is the main limit
+on what a laboratory can diagnose \cite{nelson2016pathology,fleming2021diagnostics}.
+Reviews of lymphoma in the region found that many cases are diagnosed on
+morphology alone and that subtype is often missing or wrong
+\cite{naresh2011africa}.
+
+The burden of lymphoma in most of the region is also uncertain. GLOBOCAN
+uses local registry data where they exist. For 16 of 48 sub-Saharan countries
+in 2020 it had none, and estimates were borrowed from neighbouring countries
+\cite{bray2022ssa,filho2025globocan}. Eritrea is one of these countries. The
+GLOBOCAN 2022 estimate for Eritrea is 125 cases of non-Hodgkin lymphoma (NHL)
+and 23 of Hodgkin lymphoma (HL) a year, based on ``incidence estimates or
+registry data from neighbouring countries'' \cite{gco2024eritrea,bray2024globocan}.
+No lymphoma incidence based on Eritrean data has been published.
+
+Eritrea has one pathology service, the Department of Pathology at the
+National Health Laboratory (NHL) in Asmara. Every tissue and cytology
+diagnosis in the country passes through it. Its records are therefore close
+to a national record of diagnosed lymphoma. They also carry the marks of the
+laboratory's own history: records lost in 2015, a database that became fully
+functional in 2021, pathology residents from 2022 and a laboratory
+information system from 2024. A naive trend in these records would mix
+changes in disease with changes in the laboratory.
+
+We asked three questions. First, how often is lymphoma diagnosed in Eritrea,
+and how does this compare with GLOBOCAN? Second, where on the body is
+lymphoma found, and has that changed? Third, how much of the change over time
+is the disease, and how much is how it was diagnosed and recorded? We
+answered them with Bayesian models that include the recording changes
+explicitly, and we report each step of the modelling workflow so that readers
+can judge how far the conclusions depend on our assumptions.
+
+% =====================================================================
+\section{Methods}
+
+\subsection{Setting and data source}
+Eritrea had an estimated 3.6 million people in 2025 \cite{unwpp2024}. The NHL
+Department of Pathology receives biopsies and cytology from zonal and national
+referral hospitals and military health facilities across the country. Most
+specimens come from Orotta and Halibet National Referral Hospitals in Asmara,
+because patients are referred there for further care. Biopsies are fixed in
+10\% formalin at the referring hospital and sent to the NHL; transport time
+depends on each hospital's workload and distance. Fine-needle aspiration
+(FNA) is done only at the NHL. Diagnosis is by morphology on haematoxylin and
+eosin and cytology stains. IHC and flow cytometry have never been available.
+Tissue sections from selected patients have been sent abroad, but there is no
+formal referral pathway and results from abroad are not recorded in the NHL
+database.
+
+Staffing and recording changed during the study (Figure~\ref{fig:flow}).
+Until 2021 the department had one pathologist. The paper records for 2015
+were lost. From 2021 the electronic database was fully functional, and
+routine health services resumed after about 18 months of COVID-19
+restrictions. A first group of two pathology residents joined in 2022 and a
+second group of three in 2024, bringing the department to six. Surgical,
+medical, gynaecology and paediatric residency programmes also expanded in
+this period. A laboratory information system (LIS) replaced the earlier
+database in 2024.
+
+\subsection{Cases}
+MTK and the NHL team extracted all lymphoma diagnoses
+from the NHL records for 2010--2023 (paper registers and database) and from
+the LIS for 2024--2025. The NHL team reviewed the combined list. Cases
+recorded only as ``suspected'' or ``differential diagnosis'' (22) and
+unclassifiable or superseded reports (4) were removed. Duplicate patients were
+removed by name. When a patient had both cytology and a biopsy, the biopsy
+diagnosis was kept; this rule was applied in every year. The final list had
+433 confirmed lymphomas: HL, NHL, or lymphoma without a stated type. For NHL
+we recorded the subtype and grade as written in the report.
+
+For each case we recorded age, sex, date of diagnosis, specimen type (FNA,
+biopsy or body fluid), the site sampled and, where available, the clinical
+history on the request form. Clinical histories were coded for the number of
+nodal regions, nodes on both sides of the diaphragm, fever, night sweats,
+weight loss, an enlarged spleen or liver, and symptom duration. In 2024--2025
+only cytology requests carried a clinical history.
+
+\subsection{Body regions}
+We grouped the site sampled into seven body regions: head and neck nodes
+(cervical, submandibular, supraclavicular); axillary nodes; inguinal nodes;
+deep nodes (mediastinal, abdominal or mesenteric); the gastrointestinal
+tract; other extranodal sites (Waldeyer's ring and ENT, skin, soft tissue,
+bone and other organs); and serous effusions. ``Multiple lymph-node sites''
+was used as a site only from 2021, so we left it out of the body-map model
+rather than create a category that could not exist before 2021. Cases with no
+recorded site were also left out. Body-region shares describe where the
+diagnostic sample was taken, which is not the same as the full extent of
+disease.
+
+\subsection{Population}
+Population by year, sex and five-year age group came from the United Nations
+World Population Prospects 2024 \cite{unwpp2024}. Age-standardised rates
+(ASR) used the WHO World Standard Population \cite{ahmad2001who}, with sexes
+weighted equally. Observed ASRs have gamma intervals \cite{fay1997gamma}.
+
+% ---------------------------------------------------------------------
+\subsection{Statistical analysis: the Bayesian workflow}
+
+We used Bayesian models for three reasons. The counts are small (9 to 62 a
+year), and Bayesian models give honest uncertainty for small counts without
+large-sample approximations. Prior knowledge, such as the GLOBOCAN figure and
+the usual ratio of NHL to HL, can be stated openly in the prior and then
+tested against the data. And the results can be given as direct
+probabilities, for example ``the probability that deep-node samples fell'',
+which are easier to act on than p-values.
+
+Every model followed the same workflow, set out by Gelman and colleagues
+\cite{gelman2020workflow,gabry2019visualization} and reported following the
+Bayesian analysis reporting guidelines \cite{kruschke2021barg} and RECORD
+\cite{benchimol2015record} (Figure~\ref{fig:flow}, right):
+\begin{enumerate}
+\item \textbf{Build the model from how the data arose.} Each model includes
+the known recording changes as explicit terms, so that a change in recording
+cannot be mistaken for a change in disease.
+\item \textbf{Set priors on a scale we can reason about, and check them.}
+We chose each prior by asking what values of a clinical quantity (cases per
+year, a rate ratio, a share of cases) are plausible before seeing the data.
+We then simulated data from the priors alone (a prior predictive check) and
+compared them with what is plausible for Eritrea.
+\item \textbf{Fit and check the computation.} Models were fitted by
+Hamiltonian Monte Carlo in Stan \cite{carpenter2017stan} through the R
+package brms \cite{burkner2017brms} (4 chains, 1,000 warm-up and 1,000
+sampling iterations each). We required $\widehat{R} \le 1.01$, bulk and tail
+effective sample sizes above 400 \cite{vehtari2021rhat}, and no divergent
+transitions.
+\item \textbf{Check the fit against the data.} We simulated new data sets
+from each fitted model (posterior predictive checks) and compared them with
+the observed data. For the incidence model we fixed six test statistics
+before fitting: the largest yearly count, mean yearly count before and from
+2021, the share of HL, and the share of cases under 15 and aged 60 or over.
+For the body-map model we compared observed and predicted counts in each of
+28 region-by-period cells.
+\item \textbf{Compare models by out-of-sample prediction.} We compared
+alternative models by Pareto-smoothed importance-sampling leave-one-out
+cross-validation (PSIS-LOO) \cite{vehtari2017loo}, as the difference in
+expected log predictive density ($\Delta$elpd) with its standard error. We
+checked the reliability of each comparison with the Pareto $k$ diagnostic
+($k < 0.7$).
+\item \textbf{Test sensitivity to the priors.} We refitted the main models
+with wider priors and compared the conclusions.
+\end{enumerate}
+We summarise each quantity by its posterior median and 95\% credible
+interval (CrI). A 95\% CrI is the range that contains the quantity with 95\%
+probability, given the model and data. Where it helps, we also give the
+posterior probability of a direction, for example $\pr(\text{increase})$.
+
+\subsubsection*{Model 1: incidence}
+Let $y_{asct}$ be the number of cases in five-year age group $a$, sex $s$,
+lymphoma type $c$ (HL, or NHL and unspecified lymphoma together) and year
+$t$, and $P_{ast}$ the population. We assumed
+\begin{align}
+y_{asct} &\sim \text{NegBin}(\mu_{asct}, \phi), \\
+\log \mu_{asct} &= \log P_{ast} + \alpha + \beta_c + \gamma_s + (\beta\gamma)_{cs}
+ + f_c(\text{age}_a) + g(t) + \delta_{e(t)},
+\end{align}
+where $f_c$ is a penalised B-spline (P-spline) in age for each lymphoma type,
+$g$ is a P-spline in calendar year \cite{eilers1996psplines,lang2004bayesian},
+and $\delta_{e(t)}$ is a step for the recording era $e$: 2010--2020 (reference),
+2021--2023 and 2024--2025. The negative binomial allows for more variation
+between years than a Poisson model. Each spline has eight basis functions,
+and a penalty shrinks it towards a straight line unless the data demand a
+bend. The 2015 records were lost, so 2015 is treated as missing, not as zero.
+
+This structure separates two things. The steps $\delta$ capture abrupt
+changes in what the laboratory records. The spline $g(t)$ captures smooth
+change in the underlying rate. From $g(t)$ alone, holding recording at its
+2021--2023 level, we derived the underlying average annual percent change
+(AAPC) \cite{clegg2009aapc}. We report the ASR ``as recorded'' (all terms) and
+the underlying trend (spline only).
+
+We compared this model with two alternatives: a smooth trend with no steps
+(can a smooth rise explain the data without invoking recording changes?) and
+a straight line with steps (does the trend need to bend?).
+
+\subsubsection*{Model 2: testing and diagnostic yield}
+To ask whether the 2021 step came from more testing or from more lymphomas
+per test, we modelled the laboratory's yearly workload (all cytology and
+histology samples, and samples sent with a question of lymphoma). We fitted a
+negative binomial model for samples processed and a Poisson model for
+lymphomas per sample (log samples as offset), each with era steps and a
+within-era linear trend. The 2021 step in cases factors into a step in
+samples and a step in lymphomas per sample.
+
+\subsubsection*{Model 3: where lymphoma is found on the body}
+For case $i$ with body region $r_i \in \{1,\dots,7\}$,
+\begin{align}
+r_i &\sim \text{Categorical}(\boldsymbol{\pi}_i), \qquad
+\log\frac{\pi_{ik}}{\pi_{i1}} = \alpha_k + \beta_k\,\text{male}_i
+ + \gamma_k\,\text{HL}_i + g_k(\text{year}_i) + h_k(\text{age}_i),
+\end{align}
+for $k = 2,\dots,7$, with head and neck nodes as the reference ($k=1$) and
+P-splines $g_k$ and $h_k$ (six basis functions each). Odds ratios from this
+model are hard to read, so we report shares. For each question we set every
+case to the same value of the variable of interest (for example, female, then
+male) and averaged the predicted shares over the observed mix of the other
+variables. The difference between women and men, or between 2010 and 2025,
+then reflects that variable only.
+
+\subsubsection*{Model 4: extent of disease and diagnostic precision}
+We fitted a Bayesian logistic regression for each of eight binary features:
+sampled outside a lymph node; nodes in two or more regions or ``generalised'';
+nodes on both sides of the diaphragm; B symptoms recorded; enlarged spleen or
+liver recorded; FNA only; no subtype (NHL and unspecified lymphoma); and
+grade recorded (NHL). Each model had recording era, age group, sex, lymphoma
+type and specimen type, with $N(0,1)$ priors on coefficients. We report the
+percentage in each era standardised to the same case mix. Features taken from
+clinical histories were analysed only among cases with a history.
+
+\subsubsection*{Priors}
+Table~\ref{tab:priors} lists every prior and the reasoning behind it. The
+step priors are centred on no change, so the size of any step comes from the
+data, not from our expectation that the laboratory changes would raise
+counts. Our first set of ``weakly informative'' priors (version 0.3) turned
+out to be anything but weak: a $N(0,1.5)$ prior on the linear part of each
+spline allowed rates to change more than 20,000-fold across ages or years.
+The prior predictive check exposed this (Results), and we recalibrated every
+prior on its clinical scale. We report the calibrated priors as the main
+analysis and the wide priors as a sensitivity analysis.
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Priors, set on a clinical scale and checked by simulation.}
+Wide (v0.3) priors were used as a sensitivity analysis. Coefficients are on
+the log-rate scale (incidence) or log-odds scale relative to head and neck
+nodes (body map). sd, standard deviation of the spline penalty.}
+\label{tab:priors}
+\small
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}
+\toprule
+Model term & Calibrated prior & Wide prior & Reasoning \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Model 1: incidence}} \\
+Intercept & $N(-12, 1)$ & $N(-10.1, 1.5)$ & Prior median total of about 1,850 cases for 2010--2025, close to the $\approx$2,000 implied by GLOBOCAN's 148 a year \\
+NHL vs HL & $N(1.5, 1)$ & $N(0, 1.5)$ & NHL is usually 3 to 10 times as common as HL in African registries \\
+Male vs female & $N(0, 0.5)$ & $N(0, 1.5)$ & Rate ratio between 0.4 and 2.7 \\
+Age spline, linear part & $N(0, 0.75)$ & $N(0, 1.5)$ & Allows up to about a 140-fold rise from childhood to old age (NHL: 50 to 150-fold) \\
+Year spline, linear part & $N(0, 0.15)$ & $N(0, 1.5)$ & Allows up to about $\pm$7\% a year \\
+Spline sd: age, year & half-$N(0, 0.4)$, half-$N(0, 0.25)$ & half-$N(0, 1)$ & Bends must be supported by the data \\
+Recording steps & $N(0, 0.75)$ & $N(0, 0.5)$ & Neutral: rate ratio 0.2 to 4.4. A prior centred on a rise would assume what we are testing \\
+NB shape $\phi$ & Gamma$(2, 0.1)$ & Gamma$(2, 0.1)$ & brms default \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Model 3: body map}} \\
+Intercept, each region & $N(-2.2, 1)$ & $N(0, 2)$ & Neck nodes are the commonest sampled site (40 to 60\%) in published series \\
+Sex, HL & $N(0, 0.5)$ & $N(0, 1)$ & Odds ratio between 0.4 and 2.7 \\
+Spline linear parts & $N(0, 0.2)$ & $N(0, 1)$ & Real shifts allowed, not expected \\
+Spline sd & half-$N(0, 0.25)$ & half-$N(0, 1)$ & As above \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection*{Sensitivity analyses}
+Besides the wide priors, we added back cases with missing date or age (rates
+3\% higher) and scaled the population by $\pm15\%$ to reflect uncertainty in
+Eritrea's population estimates (rates 13\% lower to 18\% higher). Neither
+changes the ratio of our rates to GLOBOCAN enough to alter any conclusion.
+Symptom duration was modelled with a log-normal regression as a secondary
+analysis (Supplementary Methods).
+
+\subsection{Code, data and ethics}
+All analysis code is available at
+\url{https://github.com/teklesam/Lymphoma_project}. Patient-level data cannot
+be shared publicly; de-identified data are available from the NHL on
+reasonable request. \chk{Ethics: name the approving body (e.g.\ Ministry of
+Health Research Ethics and Protocol Review Committee), approval number, and
+waiver of consent for anonymised record review.}
+
+% ---------------------------------------------------------------------
+\begin{figure}[tbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=left, font=\small, text width=6.3cm, inner sep=5pt, fill=white},
+  ex/.style={draw, dashed, rounded corners=2pt, align=left, font=\footnotesize, text width=4.6cm, inner sep=4pt, fill=gray!8},
+  wf/.style={draw, rounded corners=2pt, align=left, font=\small, text width=7.2cm, inner sep=5pt, fill=blue!6},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[box, text width=5.6cm] (a) at (0,0) {\textbf{NHL lymphoma records, 2010--2025}\\ 459 records (336 from 2010--2023 registers;\\ 123 from the 2024--2025 LIS)};
+\node[box, text width=5.6cm] (b) at (0,-3.4) {\textbf{Confirmed lymphomas: 433}\\ HL 51, NHL 283, type unspecified 98,\\ type missing 1};
+\coordinate (mid) at ($(a.south)!0.5!(b.north)$);
+\node[ex, anchor=west] (bx) at ($(mid)+(3.3,0)$) {Removed by NHL review (26):\\ suspected or differential only (22);\\ unclassifiable or superseded (4)};
+\node[box, text width=4.3cm, anchor=north east] (c) at ($(b.south)+(-0.2,-1.0)$) {\textbf{Incidence models}\\ 418 cases with year and age\\ (13 missing date or age;\\ 2 from 2015, year treated as missing)};
+\node[box, text width=4.3cm, anchor=north west] (d) at ($(b.south)+(0.2,-1.0)$) {\textbf{Body-map model}\\ 325 cases with one body region\\ (26 ``multiple sites'', coded only from 2021; 69 site unspecified)};
+\draw[arr] (a) -- (b); \draw[arr, dashed] (mid) -- (bx.west);
+\draw[arr] (b.south) -- ++(0,-0.5) -| (c.north); \draw[arr] (b.south) -- ++(0,-0.5) -| (d.north);
+\node[wf, anchor=north west] (w1) at (8.6,0.6) {\textbf{1. Model from how the data arose}\\ recording steps for 2021 and 2024 built in};
+\node[wf, below=0.25cm of w1] (w2) {\textbf{2. Priors on a clinical scale}\\ prior predictive check against GLOBOCAN};
+\node[wf, below=0.25cm of w2] (w3) {\textbf{3. Fit and check computation}\\ Stan; $\widehat{R}\le1.01$, ESS $>400$, no divergences};
+\node[wf, below=0.25cm of w3] (w4) {\textbf{4. Posterior predictive checks}\\ test statistics fixed before fitting};
+\node[wf, below=0.25cm of w4] (w5) {\textbf{5. Compare models (PSIS-LOO)}\\ smooth only vs steps; spline vs straight line};
+\node[wf, below=0.25cm of w5] (w6) {\textbf{6. Prior sensitivity}\\ refit with wide priors};
+\foreach \i/\j in {w1/w2,w2/w3,w3/w4,w4/w5,w5/w6} \draw[arr] (\i) -- (\j);
+\draw[arr, dashed] (w6.east) -- ++(0.35,0) |- node[pos=0.25, right, font=\footnotesize, align=left]{revise\\ if a\\ check\\ fails} (w1.east);
+\end{tikzpicture}}
+\caption{\textbf{Study population (left) and the Bayesian workflow applied to every model (right).}
+NHL, National Health Laboratory; LIS, laboratory information system; HL,
+Hodgkin lymphoma; NHL (in counts), non-Hodgkin lymphoma; ESS, effective sample
+size; PSIS-LOO, Pareto-smoothed importance-sampling leave-one-out
+cross-validation. The workflow loop was used once in practice: the first
+prior predictive check failed, and all priors were recalibrated
+(Table~\ref{tab:priors}).}
+\label{fig:flow}
+\end{figure}
+
+% =====================================================================
+\section{Results}
+
+\subsection{Cases}
+The NHL confirmed 433 lymphomas from 2010 to 2025 (Table~\ref{tab:cohort}).
+The median age was 53 years (IQR 28 to 65), 11\% were children under 15 and
+39\% were 60 or older. Most (61\%) were men. NHL made up 66\% of cases, HL
+12\% and lymphoma of unstated type 23\%. Half (51\%) were diagnosed on FNA
+alone. Yearly counts were 9 to 30 up to 2020 (excluding 2015, when records were lost) and 36 to 62 from 2021.
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Lymphomas confirmed at the National Health Laboratory, by recording era.}
+Values are n (\%) unless stated. Eight cases had no date of diagnosis. FNA,
+fine-needle aspiration. Clinical histories for 2024--2025 exist only for cytology requests.}
+\label{tab:cohort}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & 2010--2020 & 2021--2023 & 2024--2025 & All (2010--2025) \\
+\midrule
+Cases & 165 & 163 & 97 & 433 \\
+Age, median (IQR), years & 50 (25--64) & 54 (24--65) & 53 (39--65) & 53 (28--65) \\
+Age $<$15 years & 20 (12) & 22 (13) & 6 (6) & 48 (11) \\
+Age $\ge$60 years & 58 (36) & 62 (38) & 43 (44) & 168 (39) \\
+Male & 102 (62) & 104 (64) & 57 (59) & 266 (61) \\
+\addlinespace
+Hodgkin lymphoma & 14 (8) & 29 (18) & 7 (7) & 51 (12) \\
+Non-Hodgkin lymphoma & 114 (69) & 92 (57) & 71 (73) & 283 (66) \\
+Lymphoma, type unstated & 37 (22) & 41 (25) & 19 (20) & 98 (23) \\
+\addlinespace
+FNA only & 78 (48) & 97 (60) & 41 (43) & 219 (51) \\
+Tissue biopsy & 85 (52) & 60 (37) & 53 (55) & 203 (47) \\
+Body fluid & 1 (1) & 5 (3) & 2 (2) & 8 (2) \\
+Written clinical history & 153 (93) & 159 (98) & 38 (39) & 358 (83) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Model checks: do the models describe the data?}
+We report the checks first, because every later result depends on them
+(Figure~\ref{fig:eval}; full diagnostics in Supplementary Figures S1 and S2).
+
+\paragraph{The first priors failed their check.}
+Under the wide (v0.3) priors, the prior predictive median for total cases
+in 2010--2025 was 419,022, and 97\% of simulated data sets had more than ten
+times the 418 cases observed (Figure~\ref{fig:eval}A, grey). These priors
+expected a lymphoma epidemic in a country of 3.5 million. After
+recalibration, the prior median was 1,853 cases (90\% interval 243 to
+26,185), in line with GLOBOCAN's figure, and the priors still allowed totals
+from a tenth to more than ten times what we observed (Figure~\ref{fig:eval}A,
+gold). For the body map, the calibrated prior expected neck nodes to make up
+48\% of cases (90\% interval 28\% to 67\%); the wide prior had put the median
+at 2\%.
+
+\paragraph{Computation was reliable.}
+All models reached $\widehat{R} \le 1.005$, bulk and tail effective sample
+sizes of at least 800 for incidence and 1,400 for the body map, and no
+divergent transitions. Rank plots showed the four chains mixing well
+(Supplementary Figure S1).
+
+\paragraph{The final models reproduce the data.}
+Data simulated from the final incidence model matched all six test
+statistics fixed in advance (posterior predictive $p$ between 0.30 and 0.64;
+Supplementary Table S1). The model tracked the jump in 2021 and the yearly
+counts either side of it (Figure~\ref{fig:eval}B, blue). The body-map model
+reproduced all 28 region-by-period counts within their 95\% predictive
+intervals (Figure~\ref{fig:eval}E).
+
+\paragraph{The data need a step, but not a bend.}
+A model with only a smooth trend could not follow the 2021 jump: it rose too
+early and too slowly (Figure~\ref{fig:eval}B, red). It predicted clearly
+worse than the same model with recording steps ($\Delta$elpd $-10.5$, SE 3.8;
+Figure~\ref{fig:eval}C). A straight line plus steps predicted as well as a
+spline plus steps ($\Delta$elpd $-0.7$, SE 1.2), so the data contain no bend
+in the underlying trend. All Pareto $k$ values were below 0.7 (largest 0.56),
+so the comparisons are reliable (Supplementary Figure S2).
+
+\paragraph{The data, not the priors, set the main results.}
+The recording-step priors were centred on no change; the posteriors moved
+well away from 1 and their 95\% intervals were 58\% to 68\% narrower on the
+log scale (Figure~\ref{fig:eval}D). The posterior for the male-to-female
+ratio was 82\% narrower than its prior. Under wide priors, the incidence
+conclusions were unchanged (Table~\ref{tab:key}). The body-map trends kept
+their direction under both prior sets, but the size of the change in deep
+nodes did not (Figure~\ref{fig:eval}F; see below).
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.93\textwidth]{fig_model_evaluation.png}
+\caption{\textbf{The models pass their checks: the priors were recalibrated after a failed check, the final models reproduce the data, and the data require a recording step.}
+(A) Prior predictive check: cases per year simulated from the priors alone
+(50\% and 95\% intervals; log scale) under the first, wide priors (grey) and
+the calibrated priors (gold), against observed counts (black). (B) Posterior
+predictive check: 95\% interval and median of cases per year simulated from a
+model with a smooth trend only (red) and the final model with recording steps
+at 2021 and 2024 (blue). Dotted lines mark the steps. (C) Leave-one-out
+cross-validation (PSIS-LOO): difference in expected log predictive density
+from the best model, $\pm$2 standard errors. Values below zero mean worse
+prediction. (D) Prior (gold) and posterior (blue) 95\% intervals for the two
+recording steps and the male-to-female rate ratio for NHL. (E) Body-map
+model: observed cases in each region and four-year period (black) and their
+95\% posterior predictive intervals (blue). (F) Change in each region's share
+from 2010 to 2025 under wide (grey) and calibrated (blue) priors, median and
+95\% CrI.}
+\label{fig:eval}
+\end{figure}
+
+\begin{table}[tbp]
+\centering
+\caption{\textbf{Key results under calibrated and wide priors.}
+Posterior median (95\% CrI) and posterior probability. RR, rate ratio; AAPC,
+average annual percent change of the underlying rate at constant recording;
+pts, percentage points.}
+\label{tab:key}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Calibrated priors (main) & Wide priors (sensitivity) \\
+\midrule
+Recording step, 2021--2023 vs 2010--2020 (RR) & 3.08 (1.99 to 5.20) & 2.60 (1.67 to 4.23) \\
+Recording step, 2024--2025 vs 2010--2020 (RR) & 2.27 (1.25 to 4.19) & 1.69 (0.88 to 3.13) \\
+Underlying AAPC 2010--2025, \% a year & $-0.4$ ($-4.8$ to 3.9); $\pr(>0)=0.42$ & 1.2 ($-4.1$ to 6.7); $\pr(>0)=0.67$ \\
+Underlying AAPC 2016--2025, \% a year & 1.4 ($-5.7$ to 9.3); $\pr(>0)=0.65$ & 5.1 ($-3.1$ to 14.8); $\pr(>0)=0.88$ \\
+Male:female RR, NHL and unspecified & 1.87 (1.53 to 2.32) & 1.94 (1.56 to 2.45) \\
+Male:female RR, HL & 1.41 (0.92 to 2.07); $\pr(>1)=0.94$ & 1.27 (0.77 to 2.18) \\
+\addlinespace
+Deep-node share, change 2010 to 2025 (pts) & $-7$ ($-20$ to 1); $\pr(\text{decrease})=0.95$ & $-18$ ($-36$ to $-6$); $\pr(\text{decrease})>0.99$ \\
+Head and neck share, change 2010 to 2025 (pts) & 6 ($-6$ to 19); $\pr(\text{increase})=0.83$ & 19 ($-1$ to 36); $\pr(\text{increase})=0.97$ \\
+\addlinespace
+\multicolumn{3}{@{}l}{\emph{Model comparison, PSIS-LOO ($\Delta$elpd vs final model, SE)}} \\
+Smooth trend only (no steps) & $-10.5$ (3.8) & \\
+Straight line + steps & $-0.7$ (1.2) & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ---------------------------------------------------------------------
+\subsection{Incidence: a third of the borrowed estimate}
+From 2021 to 2025 the NHL confirmed a mean of 52 lymphomas a year (range 36
+to 62). The modelled ASR as recorded was 2.5 per 100,000 (95\% CrI 2.0 to 3.1)
+in 2021 and 2.1 (1.6 to 2.7) in 2025 (Figure~\ref{fig:inc}A). Before 2021 it
+was about 0.8 per 100,000. GLOBOCAN puts Eritrea at 148 lymphomas a year
+(Figure~\ref{fig:inc}C). The NHL confirmed about a third of that number in
+its best-recorded years. Our rates count only people who reached a
+pathologist, so they are a floor for the true incidence.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.82\textwidth]{fig2_incidence_splines.png}
+\caption{\textbf{Recorded incidence rose as a step in 2021; the trend underneath is flat, and confirmed cases are about a third of the GLOBOCAN estimate.}
+(A) Age-standardised incidence of confirmed lymphoma per 100,000 a year (WHO
+World Standard, sexes weighted equally). Black points: observed rates with
+95\% gamma intervals. Blue line and band: posterior median and 95\% CrI from
+the final incidence model (P-spline in year, P-spline in age for each type,
+sex by type, and recording steps at 2021 and 2024). (B) The year spline alone,
+relative to 2022: the recording steps and overall level cancel, so the band
+shows uncertainty about the shape of the underlying trend only (80\% and 95\%
+CrI; log scale). (C) Confirmed cases a year against GLOBOCAN's modelled 148
+for Eritrea, which are based on data from neighbouring countries. The 2015
+records were lost. $n=418$.}
+\label{fig:inc}
+\end{figure}
+
+\subsection{The 2021 rise follows the laboratory, not the disease}
+The recorded rate in 2021--2023 was 3.1 times that in 2010--2020 (95\% CrI 2.0
+to 5.2), and in 2024--2025 2.3 times (1.3 to 4.2). The step prior was neutral,
+so this size comes from the data. Beneath the step, the underlying trend was
+flat (Figure~\ref{fig:inc}B): the AAPC over 2010--2025 was $-0.4\%$ a year
+($-4.8$ to 3.9), with a 42\% probability of any increase. The data cannot rule
+out a modest real rise, but they give no positive evidence for one.
+
+The laboratory's own workload explains the step (Supplementary Figure S3).
+Samples processed rose 1.7-fold in 2021--2023 (95\% CrI 1.0 to 2.6) and
+2.0-fold in 2024--2025 (1.1 to 3.4). Lymphomas per sample rose 1.5-fold in
+2021--2023 (0.9 to 2.4), then fell back to the earlier level in 2024--2025
+(0.99; 0.58 to 1.80). In 2021 a quarter of samples sent with a question of
+lymphoma confirmed it, against about one in twelve before. A short-lived rise
+in yield, while workload kept growing, fits a backlog of patients whose
+diagnosis was delayed during COVID-19 restrictions. It does not fit a lasting
+rise in disease.
+
+\subsection{Age and sex}
+NHL rose steeply after age 50 in both sexes (Supplementary Figure S4). At the
+same age, men had 1.87 times the rate of NHL and unspecified lymphoma seen in
+women (1.53 to 2.32). For HL the ratio was 1.41 (0.92 to 2.07), too uncertain
+to call. A two-to-one male excess is larger than the ratio of about 1.4
+usually reported for NHL \cite{mafra2022nhl}. It may be real, or men may
+reach biopsy more often than women. Data from one laboratory cannot separate
+the two.
+
+% ---------------------------------------------------------------------
+\subsection{Where lymphoma is found on the body}
+Of the 325 lymphomas with one recorded body region, just over half were
+sampled from head and neck nodes (Figure~\ref{fig:body}). The share was the
+same in women, 56\% (95\% CrI 49\% to 62\%), and men, 58\% (52\% to 63\%).
+Other extranodal sites came next (15\% and 13\%), then the gastrointestinal
+tract (8\% and 9\%). No region differed clearly between the sexes. The largest
+difference was in deep nodes, 6\% in men and 4\% in women ($\pr(\text{higher
+in men})=0.82$), based on 17 cases. With age, axillary and inguinal nodes
+became more common and head and neck nodes slightly less, similarly in both
+sexes (Supplementary Figure S5).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.9\textwidth]{fig4_bodymap_women_men.png}
+\caption{\textbf{Women and men present in the same places: just over half of lymphomas are sampled from head and neck nodes.}
+Estimated share of cases sampled in each body region, posterior median and
+95\% CrI, for women (left) and men (right), from the categorical model with
+sex, HL vs NHL and P-splines in year and age. Shares are standardised to the
+pooled age, year and type mix, so the two bodies differ only by sex. Paired
+regions are shaded on both sides, and each share is for the region as a whole.
+Deep nodes are mediastinal plus abdominal or mesenteric nodes; fluid is
+pleural or peritoneal effusion. Knee (popliteal) nodes are grey: no case was
+sampled there. Excludes ``multiple lymph-node sites'' (coded only from 2021)
+and unspecified sites. $n=325$ (129 women, 196 men). Anatograms from the
+EMBL-EBI Expression Atlas via gganatogram \cite{maag2018gganatogram}, CC BY
+4.0.}
+\label{fig:body}
+\end{figure}
+
+The body map was stable over 16 years (Figure~\ref{fig:bodytime}). One
+change was probable. Deep-node samples fell from 11\% of cases in 2010 (5\% to
+25\%) to 4\% in 2025 (2\% to 9\%), a change of $-7$ points ($-20$ to 1), with a
+95\% probability of a decrease. The size of this fall depended on the prior:
+under wide priors it was $-18$ points (Table~\ref{tab:key}). Only 42 cases had
+a known site in 2010--2013, so the start of the curve rests on few data. We
+therefore report the direction, not the size. Head and neck nodes rose from
+52\% to 58\% ($\pr(\text{increase})=0.83$). Every other region was flat within
+wide uncertainty.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig5_bodymap_over_time.png}
+\caption{\textbf{The body map has been stable for 16 years; deep-node samples probably fell, by an uncertain amount.}
+Estimated share of cases sampled in each region by year: posterior median
+(line) and 95\% CrI (band) from the categorical model, standardised to the
+pooled age, sex and type mix. Points are observed shares in four-year blocks,
+with area proportional to the number of cases. The small body in each panel
+marks the region. Y-axis scales differ between panels. Curves are least
+certain at 2010 and 2025, the edges of the data. $n=325$.}
+\label{fig:bodytime}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Extent of disease and diagnostic precision}
+Signs of advanced disease on request forms rose and fell with recording, not
+in one direction (Figure~\ref{fig:era}). Recorded B symptoms went from 12\%
+(95\% CrI 8\% to 18\%) in 2010--2020 to 30\% (24\% to 37\%) in 2021--2023 and
+back to 16\% (8\% to 28\%) in 2024--2025. An enlarged spleen or liver followed
+the same path (2\%, 8\%, 3\%). Disease does not rise and fall back like this
+within a few years; documentation habits, which changed with new clinicians
+and new forms, can. Nodes on both sides of the diaphragm jumped to 23\% in
+2024--2025, but this rests on 38 histories from cytology requests only. About
+a quarter of lymphomas were sampled outside a lymph node in every era.
+
+Diagnostic precision improved only in part. Grade was recorded in 5\% of NHL
+in 2010--2020 (2\% to 9\%), 31\% in 2021--2023 (24\% to 39\%) and 24\% in
+2024--2025 (17\% to 33\%). The share of NHL and unspecified lymphoma with no
+subtype did not fall: 62\% (54\% to 70\%), 80\% (73\% to 86\%) and 76\% (67\%
+to 84\%). Among the 283 NHLs, a specific aggressive subtype such as diffuse
+large B-cell or Burkitt lymphoma was named in 29 (10\%). Diagnosis on FNA alone
+rose from 48\% to 60\% in 2021--2023 and fell to 43\% in 2024--2025. The same
+rule for patients with both cytology and a biopsy was applied in every year,
+so this fall reflects practice: more pathology residents to process biopsies
+and more surgical residents to take them.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.85\textwidth]{fig7_era_percentages.png}
+\caption{\textbf{Signs of advanced disease on request forms rise and fall with documentation; diagnostic precision improved only in part.}
+Percentage of cases with each feature in each recording era. Dot and bar:
+Bayesian logistic regression estimate standardised to the same age, sex,
+lymphoma type and specimen mix in every era (95\% CrI). Cross: raw
+percentage. Asterisk: among cases with a written clinical history (148 in
+2010--2020, 159 in 2021--2023 and 38 in 2024--2025, cytology requests only),
+so 2024--2025 estimates for these rows are fragile.}
+\label{fig:era}
+\end{figure}
+
+% =====================================================================
+\section{Discussion}
+
+Eritrea's national pathology laboratory confirmed about 2 lymphomas per
+100,000 people a year from 2021 to 2025. This is the first incidence of
+lymphoma based on Eritrean data, and it is about a third of the 148 cases a
+year that GLOBOCAN borrows from neighbouring countries. The rise in 2021 was a
+step that matches changes in the laboratory and in health services, and the
+trend beneath it is flat. Lymphoma is found in the same places on the body in
+women and men, and that pattern has hardly changed in 16 years. Three in four
+non-Hodgkin lymphomas are never subtyped.
+
+\paragraph{The gap with GLOBOCAN.}
+Our figure is a floor. People who never reach a pathologist, who die before a
+biopsy, or who are diagnosed abroad are missing. Some lymphomas are treated
+as tuberculosis for months before a node is sampled; one patient in our
+records had three months of anti-tuberculosis treatment first. The gap with
+GLOBOCAN therefore has two possible sources: true incidence may be lower than
+in the neighbouring countries whose rates were borrowed, or many people with
+lymphoma are never diagnosed. Our data cannot separate these, but either
+answer matters. If the gap is mostly undiagnosed disease, two thirds of
+Eritreans with lymphoma never receive a diagnosis. GLOBOCAN uses borrowed
+rates because local data are missing \cite{bray2022ssa}; these records show
+that pathology data can provide at least a lower bound.
+
+\paragraph{Capacity, not disease.}
+Three things point to the laboratory as the cause of the 2021 rise. A model
+without a step predicts the data clearly worse. The step coincides with a
+fully functional database and with the return of routine services after
+COVID-19 restrictions, and the rise was sustained as residents joined in
+2022 and 2024. And the yield per sample rose briefly and then fell back
+while workload kept rising, as a backlog would. A smooth trend model fitted to
+these counts would show an accelerating rise that the data do not support. Building recording eras into the model
+from the start, with a neutral prior, let the data decide how large the step
+was. We think this is the right default for any analysis of routine
+laboratory data in settings where capacity is changing.
+
+\paragraph{Presentation and its limits.}
+The body map describes the sample, not the disease. The probable fall in
+deep-node samples fits a change in sampling more than a change in biology:
+deep nodes need imaging and surgery or a core biopsy, while neck nodes can be
+needled in clinic, and FNA expanded after 2021. Some cases that would once
+have been coded by a deep node may now fall under ``multiple lymph-node
+sites''. Our evidence for later presentation is weak. Markers of extent on
+request forms tracked documentation, not disease. Recorded symptom duration
+was longer in 2021--2023 than before (ratio of medians 1.6; 1.0 to 2.5) and not
+clearly different in 2024--2025, consistent with delay during COVID-19
+restrictions (Supplementary Table S5).
+
+\paragraph{The subtyping gap.}
+Diagnosis at the NHL rests on morphology. Without IHC or flow cytometry, most
+NHL cannot be placed in a WHO category \cite{alaggio2022who}, and treatment
+cannot follow subtype. More pathologists brought more grading, which needs
+only morphology, but no more subtyping, which needs IHC. Expert review of lymphoma
+diagnosis in sub-Saharan centres has made the same case for IHC as the basis
+of classification \cite{naresh2011africa}. A basic IHC panel at the NHL, with a formal
+referral pathway for flow cytometry and a record of results from abroad,
+would be the single largest step for lymphoma care in Eritrea. Pathology
+staffing is the strongest predictor of diagnostic capacity across Africa
+\cite{nelson2016pathology}, and the residency programme shows that Eritrea
+can grow it.
+
+\paragraph{The Bayesian workflow.}
+The workflow changed our results. Our first priors looked weak on paper but
+implied hundreds of thousands of cases; only the prior predictive check
+showed this. After recalibration the 2021 step became larger and the
+underlying trend flatter, and the deep-node fall shrank from 18 to 7 points.
+Reporting both prior sets shows readers which conclusions are robust (the
+step, the flat trend, the sex ratio, the stable body map) and which are not
+(the size of the deep-node fall). Posterior predictive checks and
+cross-validation then showed that the final models reproduce the data and
+that the step is needed. We have released all code so that others can apply
+the same steps to their own laboratory records.
+
+\paragraph{Limitations.}
+This is one laboratory. It is the only one in Eritrea, but people diagnosed
+abroad or never biopsied are missed, and that gap may itself have changed.
+Every recording change coincides with an era, so ``more found'' and ``more
+disease'' cannot be fully separated; our steps absorb any true change that
+happened at the same time. We had no IHC review, HIV status, stage, treatment
+or outcome data, and no archived blocks for re-review. The 2015 records were
+lost. Clinical histories for 2024--2025 exist only for cytology requests.
+Eritrea's population figures are projections; scaling them by $\pm15\%$ moves
+rates by $-13\%$ to $+18\%$ but does not change any conclusion. Body regions
+were coded from free text by one coder \chk{add agreement statistic if the
+blind recode of 30 forms is done}.
+
+\section{Conclusion}
+Eritrea's own pathology records show far fewer confirmed lymphomas than the
+borrowed estimate, a rise that follows diagnostic capacity rather than
+disease, a stable pattern of presentation, and a large subtyping gap. These
+records can replace borrowed estimates as a floor for incidence, and they
+make the case for immunohistochemistry at the NHL.
+
+% =====================================================================
+\section*{Acknowledgements}
+\chk{Acknowledge NHL staff and any funding; state ``No funding'' if none.}
+
+\section*{Author contributions}
+\chk{Confirm.} ST and MTK conceived the study. MTK and the
+NHL team extracted and reviewed the cases. ST designed and ran the analysis
+and wrote the first draft. All authors reviewed and approved the manuscript.
+
+\section*{Use of AI tools}
+\chk{Declare any AI assistance in analysis code or drafting, as required by the journal.}
+
+\section*{Conflicts of interest}
+The authors declare no conflicts of interest. \chk{confirm}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,4 @@
+source,year_estimate,site,sex,new_cases,rank,pct,cum_risk_0_74,method
+GCO Eritrea fact sheet (GLOBOCAN 2024 snapshot),2024,NHL,both,125,7,4.6,0.53,"Rates based on incidence estimates or registry data from neighbouring countries"
+GCO Eritrea fact sheet (GLOBOCAN 2024 snapshot),2024,Hodgkin lymphoma,both,23,21,0.86,0.08,"Rates based on incidence estimates or registry data from neighbouring countries"
+GCO Eritrea fact sheet (GLOBOCAN 2024 snapshot),2024,All cancers,both,2689,,,11.9,"Population 3,535,609; all-cancer ASR 111.5"

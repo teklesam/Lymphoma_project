@@ -1,0 +1,2 @@
+model,n_par,max_rhat,min_ess_bulk,min_ess_tail,divergences,pass
+v04_bodymap,96,1.0031756195870545,1597.2752339062881,1433.181740741006,0,TRUE

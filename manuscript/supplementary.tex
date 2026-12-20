@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage[numbers]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\setstretch{1.25}
+
+\title{Supplementary material\\[4pt]\large Lymphoma diagnosed at Eritrea's national pathology laboratory, 2010--2025}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Supplementary Methods}
+
+\paragraph{Software.}
+R 4.6 with brms 2.23 and CmdStan (cmdstanr), posterior, loo, bayesplot,
+ggplot2 and gganatogram. All code is at
+\url{https://github.com/teklesam/Lymphoma_project}. Scripts run in order from
+\texttt{analysis/R/01\_harmonise.R} to \texttt{14\_model\_evaluation.R}; fitted
+models are cached and every number in the paper is read from the tables the
+scripts write.
+
+\paragraph{Splines.}
+P-splines in brms (\texttt{s(x, bs = "ps")}) split each smooth into a linear
+part, given a normal prior, and a penalised wiggly part whose standard
+deviation is given a half-normal prior. A small standard deviation shrinks
+the smooth towards a straight line. Incidence: year and age (by lymphoma type),
+eight basis functions each. Body map: year and age, six basis functions
+each, separately for each of the six non-reference regions.
+
+\paragraph{Derived quantities.}
+Age-standardised rates were computed in each posterior draw by weighting
+predicted age-, sex- and type-specific rates by the WHO World Standard, so
+their credible intervals carry all model uncertainty. The underlying AAPC was
+$100\{(R_{2025}/R_{2010})^{1/15}-1\}$, where $R_t$ is the standardised rate
+predicted with the recording era held at 2021--2023, so only the year spline
+changes. Body-region shares were averaged over the observed covariate mix
+with the variable of interest set to a fixed value (marginal standardisation).
+
+\paragraph{Prior predictive checks.}
+We drew 2,000 data sets from the priors alone (brms
+\texttt{sample\_prior = "only"}) and summarised the total cases for
+2010--2025, the ratio of the NHL rate at age 75 to age 5, the ratio of the
+rate in 2025 to 2010, and for the body map the neck-node share and the
+probability that any region's share moves by more than 30 points from 2010 to
+2025 (Table~\ref{tab:prior}).
+
+\paragraph{Symptom duration (secondary analysis).}
+Symptom duration in months, recorded for 225 cases, was modelled with a
+log-normal regression on recording era, within-era year, lymphoma type, age
+and sex ($N(0,1)$ priors), on the 222 with complete covariates
+(Table~\ref{tab:dur}).
+
+\section*{Supplementary Tables}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Posterior predictive checks for the final incidence model.}
+Test statistics were fixed before fitting. $p_{\text{ppc}}$ is the proportion of
+2,000 simulated data sets with a value at least as large as observed; values
+near 0 or 1 signal misfit.}
+\label{tab:ppc}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Test statistic & Observed & Simulated median & $p_{\text{ppc}}$ \\
+\midrule
+Largest yearly count & 62 & 63 & 0.56 \\
+Mean yearly count, 2010--2020 & 15.8 & 16.2 & 0.59 \\
+Mean yearly count, 2021--2025 & 52.0 & 51.0 & 0.42 \\
+Hodgkin lymphoma share & 0.120 & 0.122 & 0.55 \\
+Share aged $<$15 years & 0.115 & 0.122 & 0.64 \\
+Share aged $\ge$60 years & 0.385 & 0.367 & 0.30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Prior predictive checks: what each prior set expected before seeing the data.}
+Observed total 2010--2025: 418 cases.}
+\label{tab:prior}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Wide priors (v0.3) & Calibrated priors (final) \\
+\midrule
+Total cases, median (5th to 95th centile) & 419,022 (6,311 to $1.4\times10^9$) & 1,853 (243 to 26,185) \\
+Probability total $>$10 times observed & 0.97 & 0.27 \\
+NHL rate, age 75 vs age 5: 95th centile & 5,523 & 44 \\
+Rate 2025 vs 2010: 5th to 95th centile & 0.0002 to 4,752 & 0.19 to 4.9 \\
+Body map: neck-node share, median (5th to 95th) & 2\% (0.1\% to 18\%) & 48\% (28\% to 67\%) \\
+Body map: P(some region moves $>$30 points) & 0.87 & 0.27 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Computational diagnostics and PSIS-LOO reliability.}
+ESS, effective sample size. Pareto $k<0.7$ means the leave-one-out estimate is reliable.}
+\label{tab:conv}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & max $\widehat{R}$ & min bulk ESS & min tail ESS & Divergences & max Pareto $k$ \\
+\midrule
+Incidence: smooth + recording steps (final) & 1.004 & 878 & 1,213 & 0 & 0.44 \\
+Incidence: smooth only & 1.004 & 852 & 800 & 0 & 0.36 \\
+Incidence: straight line + steps & 1.003 & 1,085 & 1,033 & 0 & 0.56 \\
+Body map (final) & 1.003 & 1,597 & 1,433 & 0 & 0.36 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Testing and yield: decomposition of the 2021 step.}
+Posterior median (95\% CrI). Samples: all cytology and histology samples
+processed at the NHL. Yield: confirmed lymphomas per sample.}
+\label{tab:yield}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & 2021--2023 vs 2010--2020 & 2024--2025 vs 2010--2020 \\
+\midrule
+Samples processed (RR) & 1.67 (1.02 to 2.58) & 2.03 (1.13 to 3.38) \\
+Samples with a question of lymphoma (RR) & 1.22 (0.70 to 2.06) & 1.45 (0.80 to 2.60) \\
+Lymphomas per sample (RR) & 1.50 (0.94 to 2.37) & 0.99 (0.58 to 1.80) \\
+Lymphomas per suspected sample (OR) & 1.58 (0.78 to 2.85) & 1.09 (0.51 to 2.13) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{\textbf{Symptom duration before diagnosis (secondary analysis).}
+Log-normal regression, $n=222$. Raw medians: 4 months (2010--2020, $n=72$),
+6 months (2021--2023, $n=116$), 4 months (2024--2025, $n=36$).}
+\label{tab:dur}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Ratio of medians (95\% CrI) \\
+\midrule
+2021--2023 vs 2010--2020 & 1.61 (1.05 to 2.47) \\
+2024--2025 vs 2010--2020 & 1.21 (0.69 to 2.17) \\
+Per decade within era & 0.73 (0.42 to 1.25) \\
+Hodgkin vs non-Hodgkin & 1.47 (0.91 to 2.42) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section*{Supplementary Figures}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{figS_mcmc_rank.png}
+\caption{\textbf{MCMC rank plots: the four chains mix well.}
+For each parameter, the histogram of the rank of each draw among all draws,
+by chain. Flat, overlapping lines mean the chains explore the same posterior
+\cite{vehtari2021rhat}. (A) Incidence model: intercept, recording steps, sex,
+year-spline standard deviation and negative binomial shape. (B) Body-map
+model: selected intercepts, sex, HL, year-spline linear part and standard
+deviation (mu2, axillary nodes; mu4, deep nodes; mu6, other extranodal sites).}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{figS_pareto_k.png}
+\caption{\textbf{PSIS-LOO diagnostics: every observation has Pareto $k<0.7$.}
+Dotted line, 0.5; dashed line, 0.7. Incidence model: 1,080 age-sex-type-year
+cells. Body-map model: 325 cases.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig3_workload_yield.png}
+\caption{\textbf{Laboratory workload and diagnostic yield.}
+(A) Samples processed at the NHL each year: all cytology and histology
+(grey) and samples sent with a question of lymphoma (orange). (B) Confirmed
+lymphomas per 1,000 samples: observed (points) and posterior median with
+95\% CrI from a Poisson model with era steps and a within-era trend. The 2015
+records were lost.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig3_age_incidence_by_sex.png}
+\caption{\textbf{Non-Hodgkin lymphoma rises steeply after 50 and is about twice as common in men; Hodgkin lymphoma is rare at all ages.}
+Age-specific incidence per 100,000 a year at 2021--2025 recording levels:
+posterior median and 95\% CrI from the P-spline in age for each type. Points:
+observed rates in five-year age groups, 2021--2025 pooled. Note the different
+y-axis scales.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig6_bodymap_by_age_sex.png}
+\caption{\textbf{With age, axillary and inguinal nodes become more common and head and neck nodes slightly less, similarly in women and men.}
+Share of cases sampled in each region by age, for women (purple) and men
+(blue): posterior median and 95\% CrI from the categorical model, standardised
+to the pooled year and type mix. $n=325$.}
+\end{figure}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}

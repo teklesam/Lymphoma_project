@@ -1,0 +1,8 @@
+region,diff_med,p_increase
+Axillary nodes,0.011706949289040178,0.6565
+Deep nodes (chest/abdomen),-0.07961719700241701,0.009
+Extranodal: GI,0.015521696342721679,0.641
+Extranodal: other organs/skin,0.008617323442459635,0.5715
+Head & neck nodes,0.03317030427516232,0.681
+Inguinal nodes,0.0022725253089827605,0.525
+Serous effusion,0.015511921142177006,0.831

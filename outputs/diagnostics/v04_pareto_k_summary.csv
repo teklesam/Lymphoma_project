@@ -1,0 +1,5 @@
+model,n,max_k,n_k_gt_0.7,n_k_gt_0.5
+Smooth trend + recording steps (final),1080,0.4394767582910402,0,0
+Smooth trend only,1080,0.36005497214065935,0,0
+Straight line + recording steps,1080,0.5562193573160782,0,1
+Body-map model,325,0.3626295691158313,0,0
