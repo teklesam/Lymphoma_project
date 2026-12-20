@@ -19,6 +19,7 @@
   linkbordercolor={1 0 0},     % figure, table and section references: red boxes
   urlbordercolor={0 0.5 1}}
 \usepackage{caption}
+\usepackage{rotating}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.multipart,calc}
 \captionsetup{font=small,labelfont=bf}
@@ -411,16 +412,20 @@ over 16 years (Supplementary Figure S5). Among biopsy-confirmed cases the head
 and neck share was 37\% (30\% to 44\%), because neck nodes are mostly needled:
 the body map describes where samples are taken.
 
-\begin{figure}[tbp]
+\begin{sidewaysfigure}
 \centering
-\includegraphics[width=0.9\textwidth]{fig4_bodymap_women_men.png}
+\includegraphics[width=\textheight,height=0.78\textwidth,keepaspectratio]{fig4_bodymap_women_men.png}
 \caption{\textbf{Women and men present in the same places: just over half of lymphomas are sampled from head and neck nodes.}
 Estimated share of cases sampled in each body region, posterior median and
 95\% CrI, for women (left) and men (right), from the categorical model with
 sex, HL vs NHL and P-splines in year and age. Shares are standardised to the
 pooled age, year and type mix, so the two bodies differ only by sex. Each
-region has its own colour, used in every body figure; the bar beside each
-label shows its share, with the whisker for the 95\% CrI. Paired regions are
+region has its own colour, used in every body figure. The small panel beside
+each label shows that region's share by year, 2010--2025, for the same sex
+(line, posterior median; band, 95\% CrI), on the region's own scale from 0 to
+the value shown; the dashed line marks the 2021 recording change. The early
+fall in the deep-node panel rests on 42 cases from 2010--2013 and disappears
+when those years are left out (Figure~\ref{fig:rob}E). Paired regions are
 coloured on both sides, and each share is for the region as a whole. Node
 groups are drawn larger than life so they can be seen; other organs, skin and
 soft tissue are shown as the band around the body outline.
@@ -431,7 +436,7 @@ and unspecified sites. $n=325$ (129 women, 196 men). Anatograms from the
 EMBL-EBI Expression Atlas via gganatogram \cite{maag2018gganatogram}, CC BY
 4.0.}
 \label{fig:body}
-\end{figure}
+\end{sidewaysfigure}
 
 
 \subsection*{Symptom duration and tuberculosis}

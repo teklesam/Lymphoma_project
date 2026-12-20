@@ -84,16 +84,24 @@ regions_big <- function(sex_sel) { r <- anat_regions(sex_sel)
   k <- c("Head & neck nodes" = 1.6, "Deep nodes (chest/abdomen)" = 1.6, "Axillary nodes" = 1.25)
   big <- r$region %in% names(k)
   bind_rows(r[!big, ], bind_rows(lapply(names(k), function(g) enlarge(r[r$region == g, ], k[[g]])))) }
+TRS <- read_csv(tb("m3_shares_by_year_sex.csv"), show_col_types = FALSE)
+YMAX <- TRS %>% group_by(region) %>% summarise(ymax = max(hi), .groups = "drop") %>% mutate(ymax = ceiling(ymax * 20) / 20)
 draw_body <- function(sex_sel) {
   s <- sx %>% filter(sex == sex_sel)
   b <- anat_base(sex_sel); r <- regions_big(sex_sel)
   an <- anat_anchor(sex_sel) %>% left_join(s, by = "region") %>%
-    mutate(lx = if_else(side > 0, 122, -16), ly = c("Head & neck nodes" = 10, "Axillary nodes" = 42, "Inguinal nodes" = 94,
-                                                      "Deep nodes (chest/abdomen)" = 26, "Serous effusion" = 58, "Extranodal: GI" = 86,
+    mutate(lx = if_else(side > 0, 122, -16), ly = c("Head & neck nodes" = 6, "Axillary nodes" = 42, "Inguinal nodes" = 94,
+                                                      "Deep nodes (chest/abdomen)" = 20, "Serous effusion" = 55, "Extranodal: GI" = 90,
                                                       "Extranodal: other organs/skin" = 132)[region],
            name = gsub("\n", " ", region_short[region]), val = pc(med, lo, hi))
-  BW <- 100   # bar units per 100% share
-  bars <- an %>% mutate(y0 = -(ly + 11), x0 = lx, xm = lx + side * med * BW, xl = lx + side * lo * BW, xh = lx + side * hi * BW, xt = lx + side * .6 * BW)
+  # Sparkline per region: share by year 2010-2025 (median line, 95% CrI band), each region on its own scale
+  # (0 to the largest upper bound for that region in either sex, so women and men are comparable)
+  SW <- 50; SH <- 14
+  tr <- TRS %>% filter(sex == sex_sel) %>% inner_join(an %>% select(region, lx, ly, side), by = "region") %>% left_join(YMAX, by = "region") %>%
+    mutate(x0 = if_else(side > 0, lx, lx - SW), xx = x0 + (year - 2010) / 15 * SW,
+           ybot = -(ly + 23), ym = ybot + med / ymax * SH, ylo = ybot + lo / ymax * SH, yhi = ybot + hi / ymax * SH)
+  frame <- tr %>% distinct(region, x0, ybot, ymax) %>% mutate(x1 = x0 + SW, ytop = ybot + SH,
+           xr = x0 + (2021 - 2010) / 15 * SW, lab_max = paste0(round(100 * ymax), "%"))
   N <- s$N[1]
   ggplot() +
     geom_polygon(data = b$fill, aes(x, -y, group = group), fill = "grey93") +
@@ -109,20 +117,24 @@ draw_body <- function(sex_sel) {
     geom_point(data = an, aes(x, -y, colour = region), size = 1.1) +
     geom_text(data = an, aes(lx, -ly, label = name, colour = region, hjust = if_else(side > 0, 0, 1)), size = 2.8, fontface = "bold", vjust = 0) +
     geom_text(data = an, aes(lx, -ly - 1.5, label = val, hjust = if_else(side > 0, 0, 1)), size = 2.8, vjust = 1, colour = "grey20") +
-    geom_segment(data = bars, aes(x = x0, xend = xt, y = y0, yend = y0), colour = "grey90", linewidth = 2.6) +
-    geom_segment(data = bars, aes(x = x0, xend = xm, y = y0, yend = y0, colour = region), linewidth = 2.6) +
-    geom_errorbarh(data = bars, aes(xmin = pmin(xl, xh), xmax = pmax(xl, xh), y = y0), height = 3, colour = "grey15", linewidth = .35) +
+    geom_rect(data = frame, aes(xmin = x0, xmax = x1, ymin = ybot, ymax = ytop), fill = "grey97", colour = NA) +
+    geom_segment(data = frame, aes(x = x0, xend = x1, y = ybot, yend = ybot), colour = "grey60", linewidth = .25) +
+    geom_segment(data = frame, aes(x = xr, xend = xr, y = ybot, yend = ytop), colour = "grey70", linewidth = .25, linetype = "22") +
+    geom_ribbon(data = tr, aes(x = xx, ymin = ylo, ymax = yhi, fill = region, group = region), alpha = .28) +
+    geom_line(data = tr, aes(xx, ym, colour = region, group = region), linewidth = .7) +
+    geom_text(data = frame, aes(x0 - 1, ytop, label = lab_max), hjust = 1, vjust = 1, size = 1.9, colour = "grey40") +
+    geom_text(data = frame, aes(x0 - 1, ybot, label = "0"), hjust = 1, vjust = 0, size = 1.9, colour = "grey40") +
+    geom_text(data = frame, aes(x0, ybot - 1, label = "2010"), hjust = 0, vjust = 1, size = 1.9, colour = "grey40") +
+    geom_text(data = frame, aes(x1, ybot - 1, label = "2025"), hjust = 1, vjust = 1, size = 1.9, colour = "grey40") +
     annotate("text", x = 53, y = 10, label = sprintf("%s (n = %d)", SEX_LAB[sex_sel], N), fontface = "bold", size = 4.2) +
     scale_fill_manual(values = REG_COL, guide = "none") + scale_colour_manual(values = REG_COL, guide = "none") +
     coord_fixed(xlim = c(-84, 196), ylim = c(-197, 18), clip = "off") + theme_void(base_size = 10)
 }
-key_bar <- ggplot() + annotate("segment", x = 0, xend = 60, y = 0, yend = 0, colour = "grey90", linewidth = 2.6) +
-  annotate("segment", x = 0, xend = 40, y = 0, yend = 0, colour = "grey45", linewidth = 2.6) +
-  annotate("errorbarh", xmin = 32, xmax = 48, y = 0, height = .5, colour = "grey15", linewidth = .35) +
-  annotate("text", x = c(0, 20, 40, 60), y = -.9, label = c("0%", "20%", "40%", "60%"), size = 2.6, colour = "grey30") +
-  annotate("text", x = 64, y = 0, hjust = 0, size = 2.8, label = "Bar = estimated share of cases sampled in the region; whisker = 95% credible interval") +
-  coord_cartesian(xlim = c(-2, 160), ylim = c(-1.5, 1)) + theme_void()
-p4 <- (draw_body("Female") | draw_body("Male")) / key_bar + plot_layout(heights = c(1, .05))
+key_bar <- ggplot() + annotate("text", x = 50, y = 0, hjust = .5, size = 2.9, lineheight = 1, label = paste0(
+  "Label: estimated share of cases sampled in the region, median (95% credible interval).\n",
+  "Small panel: that share by year, 2010-2025 (line, median; band, 95% CrI), on the region's own scale from 0 to the value shown; dashed line, 2021 recording change.")) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(-1, 1)) + theme_void()
+p4 <- (draw_body("Female") | draw_body("Male")) / key_bar + plot_layout(heights = c(1, .07))
 save_fig(p4, "fig4_bodymap_women_men", 12.5, 6.2)
 
 # Mini body icon with one region highlighted in its own colour (for small multiples)
