@@ -26,14 +26,14 @@
 
 \title{Lymphoma diagnosed at Eritrea's national pathology laboratory, 2010--2025: a Bayesian analysis of incidence, presentation on the body and the effect of diagnostic capacity}
 
-\author{Samuel Tekle\textsuperscript{1}\chk{affiliation(s)},
+\author{Samuel Tekle\textsuperscript{1}\chk{affiliation(s); your earlier papers use Samuel Tekle Mengistu: pick one name},
 Meron Tesfay Kahsay\textsuperscript{2},\\
 Huruy Tesfahiwet\textsuperscript{2}\chk{confirm co-author and order},
 Feven \chk{surname}\textsuperscript{2}\\[4pt]
 \small\textsuperscript{1}\chk{Samuel's affiliation}\quad
 \textsuperscript{2}Department of Pathology, National Health Laboratory, Asmara, Eritrea\\[2pt]
 \small Corresponding author: Samuel Tekle \chk{email for correspondence}}
-\date{Draft v0.1, 20 December 2026}
+\date{Draft v0.2, 20 December 2026}
 
 \begin{document}
 \maketitle
@@ -69,8 +69,7 @@ trend was flat: $-0.4\%$ a year (95\% CrI $-4.8$ to 3.9). Men had 1.9 times the
 rate of non-Hodgkin lymphoma seen in women (1.5 to 2.3). Just over half of all
 lymphomas were sampled from head and neck nodes, in women (56\%) and men (58\%)
 alike. The body map was stable over 16 years, apart from a probable fall in
-deep-node samples whose size depended on the prior. Three in four non-Hodgkin
-lymphomas had no subtype.
+deep-node samples whose size depended on the prior. Since 2021, three in four non-Hodgkin or unspecified lymphomas had no subtype.
 
 \paragraph{Conclusion.}
 Confirmed lymphoma in Eritrea is far below the borrowed estimate, and the
@@ -92,7 +91,7 @@ diagnostic capacity?
 records show about 2 confirmed lymphomas per 100,000 people a year, a third of
 the modelled GLOBOCAN figure. The 2021 rise is a step that matches changes in
 the laboratory, and the trend beneath it is flat. Three quarters of
-non-Hodgkin lymphomas are never subtyped.
+non-Hodgkin or unspecified lymphomas diagnosed since 2021 have no subtype.
 
 \noindent\textbf{Relevance.} Countries without a registry can measure a floor
 for lymphoma incidence from their own pathology service, if they model
@@ -106,13 +105,15 @@ would do more for lymphoma care than any change in case counts suggests.
 Lymphoma is one of the cancers that most depends on the pathologist. The
 diagnosis needs tissue or cells, and treatment depends on the subtype, which
 needs immunohistochemistry (IHC) and often flow cytometry
-\cite{alaggio2022who}. In much of sub-Saharan Africa these tools are scarce.
+\cite{alaggio2022who}. In much of sub-Saharan Africa these tools are scarce
+\cite{gopal2012haem,baissa2025scoping}.
 Pathology coverage is at best a tenth of that in high-income countries
 \cite{adesina2013pathology}, and the number of pathologists is the main limit
 on what a laboratory can diagnose \cite{nelson2016pathology,fleming2021diagnostics}.
 Reviews of lymphoma in the region found that many cases are diagnosed on
 morphology alone and that subtype is often missing or wrong
-\cite{naresh2011africa}.
+\cite{naresh2011africa}. In a population-based study across ten sub-Saharan
+countries, 58\% of adult NHLs had no subclassification \cite{mezger2023nhl}.
 
 The burden of lymphoma in most of the region is also uncertain. GLOBOCAN
 uses local registry data where they exist. For 16 of 48 sub-Saharan countries
@@ -121,10 +122,14 @@ in 2020 it had none, and estimates were borrowed from neighbouring countries
 GLOBOCAN 2022 estimate for Eritrea is 125 cases of non-Hodgkin lymphoma (NHL)
 and 23 of Hodgkin lymphoma (HL) a year, based on ``incidence estimates or
 registry data from neighbouring countries'' \cite{gco2024eritrea,bray2024globocan}.
-No lymphoma incidence based on Eritrean data has been published.
+Records of the National Health Laboratory have been used to estimate the
+incidence of breast, colorectal, prostate, gynaecological and oesophageal
+cancer and of leukaemia in Eritrea
+\cite{medhin2019breast,medhin2019crc,medhin2020prostate,medhin2020gyn,mengistu2024oesophageal,abraha2025leukemia},
+but no lymphoma incidence based on Eritrean data has been published.
 
 Eritrea has one pathology service, the Department of Pathology at the
-National Health Laboratory (NHL) in Asmara. Every tissue and cytology
+National Health Laboratory (NHL) in Asmara. Almost every tissue and cytology
 diagnosis in the country passes through it. Its records are therefore close
 to a national record of diagnosed lymphoma. They also carry the marks of the
 laboratory's own history: records lost in 2015, a database that became fully
@@ -228,14 +233,15 @@ year, a rate ratio, a share of cases) are plausible before seeing the data.
 We then simulated data from the priors alone (a prior predictive check) and
 compared them with what is plausible for Eritrea.
 \item \textbf{Fit and check the computation.} Models were fitted by
-Hamiltonian Monte Carlo in Stan \cite{carpenter2017stan} through the R
+Hamiltonian Monte Carlo with the No-U-Turn sampler in Stan
+\cite{hoffman2014nuts,carpenter2017stan} through the R
 package brms \cite{burkner2017brms} (4 chains, 1,000 warm-up and 1,000
 sampling iterations each). We required $\widehat{R} \le 1.01$, bulk and tail
 effective sample sizes above 400 \cite{vehtari2021rhat}, and no divergent
 transitions.
 \item \textbf{Check the fit against the data.} We simulated new data sets
 from each fitted model (posterior predictive checks) and compared them with
-the observed data. For the incidence model we fixed six test statistics
+the observed data \cite{gelman1996ppc}. For the incidence model we fixed six test statistics
 before fitting: the largest yearly count, mean yearly count before and from
 2021, the share of HL, and the share of cases under 15 and aged 60 or over.
 For the body-map model we compared observed and predicted counts in each of
@@ -245,7 +251,7 @@ alternative models by Pareto-smoothed importance-sampling leave-one-out
 cross-validation (PSIS-LOO) \cite{vehtari2017loo}, as the difference in
 expected log predictive density ($\Delta$elpd) with its standard error. We
 checked the reliability of each comparison with the Pareto $k$ diagnostic
-($k < 0.7$).
+($k < 0.7$) \cite{vehtari2024psis}.
 \item \textbf{Test sensitivity to the priors.} We refitted the main models
 with wider priors and compared the conclusions.
 \end{enumerate}
@@ -266,7 +272,8 @@ y_{asct} &\sim \text{NegBin}(\mu_{asct}, \phi), \\
 where $f_c$ is a penalised B-spline (P-spline) in age for each lymphoma type,
 $g$ is a P-spline in calendar year \cite{eilers1996psplines,lang2004bayesian},
 and $\delta_{e(t)}$ is a step for the recording era $e$: 2010--2020 (reference),
-2021--2023 and 2024--2025. The negative binomial allows for more variation
+2021--2023 and 2024--2025. These steps work like the level changes in an
+interrupted time series \cite{lopezbernal2017its}. The negative binomial allows for more variation
 between years than a Poisson model. Each spline has eight basis functions,
 and a penalty shrinks it towards a straight line unless the data demand a
 bend. The 2015 records were lost, so 2015 is treated as missing, not as zero.
@@ -304,7 +311,8 @@ model are hard to read, so we report shares. For each question we set every
 case to the same value of the variable of interest (for example, female, then
 male) and averaged the predicted shares over the observed mix of the other
 variables. The difference between women and men, or between 2010 and 2025,
-then reflects that variable only.
+then reflects that variable only (marginal standardisation
+\cite{muller2014standardisation}).
 
 \subsubsection*{Model 4: extent of disease and diagnostic precision}
 We fitted a Bayesian logistic regression for each of eight binary features:
@@ -341,16 +349,16 @@ Model term & Calibrated prior & Wide prior & Reasoning \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Model 1: incidence}} \\
 Intercept & $N(-12, 1)$ & $N(-10.1, 1.5)$ & Prior median total of about 1,850 cases for 2010--2025, close to the $\approx$2,000 implied by GLOBOCAN's 148 a year \\
-NHL vs HL & $N(1.5, 1)$ & $N(0, 1.5)$ & NHL is usually 3 to 10 times as common as HL in African registries \\
+NHL vs HL & $N(1.5, 1)$ & $N(0, 1.5)$ & NHL is over 80\% of lymphomas in African studies \cite{baissa2025scoping}; GLOBOCAN's ratio for Eritrea is 5.4 \cite{gco2024eritrea} \\
 Male vs female & $N(0, 0.5)$ & $N(0, 1.5)$ & Rate ratio between 0.4 and 2.7 \\
-Age spline, linear part & $N(0, 0.75)$ & $N(0, 1.5)$ & Allows up to about a 140-fold rise from childhood to old age (NHL: 50 to 150-fold) \\
+Age spline, linear part & $N(0, 0.75)$ & $N(0, 1.5)$ & Allows up to about a 140-fold rise from childhood to old age \\
 Year spline, linear part & $N(0, 0.15)$ & $N(0, 1.5)$ & Allows up to about $\pm$7\% a year \\
 Spline sd: age, year & half-$N(0, 0.4)$, half-$N(0, 0.25)$ & half-$N(0, 1)$ & Bends must be supported by the data \\
 Recording steps & $N(0, 0.75)$ & $N(0, 0.5)$ & Neutral: rate ratio 0.2 to 4.4. A prior centred on a rise would assume what we are testing \\
 NB shape $\phi$ & Gamma$(2, 0.1)$ & Gamma$(2, 0.1)$ & brms default \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Model 3: body map}} \\
-Intercept, each region & $N(-2.2, 1)$ & $N(0, 2)$ & Neck nodes are the commonest sampled site (40 to 60\%) in published series \\
+Intercept, each region & $N(-2.2, 1)$ & $N(0, 2)$ & The neck is the commonest site of enlarged nodes sampled in the region \cite{bezabih2003fnac}; prior share 28\% to 67\% \\
 Sex, HL & $N(0, 0.5)$ & $N(0, 1)$ & Odds ratio between 0.4 and 2.7 \\
 Spline linear parts & $N(0, 0.2)$ & $N(0, 1)$ & Real shifts allowed, not expected \\
 Spline sd & half-$N(0, 0.25)$ & half-$N(0, 1)$ & As above \\
@@ -589,7 +597,9 @@ Samples processed rose 1.7-fold in 2021--2023 (95\% CrI 1.0 to 2.6) and
 2.0-fold in 2024--2025 (1.1 to 3.4). Lymphomas per sample rose 1.5-fold in
 2021--2023 (0.9 to 2.4), then fell back to the earlier level in 2024--2025
 (0.99; 0.58 to 1.80). In 2021 a quarter of samples sent with a question of
-lymphoma confirmed it, against about one in twelve before. A short-lived rise
+lymphoma confirmed it, against about one in twelve before. COVID-19
+restrictions cut new cancer diagnoses at pathology laboratories elsewhere in
+Africa \cite{vanwyk2021covid}. A short-lived rise
 in yield, while workload kept growing, fits a backlog of patients whose
 diagnosis was delayed during COVID-19 restrictions. It does not fit a lasting
 rise in disease.
@@ -598,8 +608,9 @@ rise in disease.
 NHL rose steeply after age 50 in both sexes (Supplementary Figure S4). At the
 same age, men had 1.87 times the rate of NHL and unspecified lymphoma seen in
 women (1.53 to 2.32). For HL the ratio was 1.41 (0.92 to 2.07), too uncertain
-to call. A two-to-one male excess is larger than the ratio of about 1.4
-usually reported for NHL \cite{mafra2022nhl}. It may be real, or men may
+to call. NHL rates are higher in men than in women worldwide \cite{mafra2022nhl},
+and a male excess of similar size has been reported for HL in Ethiopia
+\cite{adam2021hodgkin}. It may be real, or men may
 reach biopsy more often than women. Data from one laboratory cannot separate
 the two.
 
@@ -701,19 +712,22 @@ lymphoma based on Eritrean data, and it is about a third of the 148 cases a
 year that GLOBOCAN borrows from neighbouring countries. The rise in 2021 was a
 step that matches changes in the laboratory and in health services, and the
 trend beneath it is flat. Lymphoma is found in the same places on the body in
-women and men, and that pattern has hardly changed in 16 years. Three in four
-non-Hodgkin lymphomas are never subtyped.
+women and men, and that pattern has hardly changed in 16 years. Since 2021, three in four
+non-Hodgkin or unspecified lymphomas have had no subtype.
 
 \paragraph{The gap with GLOBOCAN.}
 Our figure is a floor. People who never reach a pathologist, who die before a
 biopsy, or who are diagnosed abroad are missing. Some lymphomas are treated
-as tuberculosis for months before a node is sampled; one patient in our
+as tuberculosis for months before a node is sampled
+\cite{masamba2016tb,buyego2017tb,puvaneswaran2012tb}; one patient in our
 records had three months of anti-tuberculosis treatment first. The gap with
 GLOBOCAN therefore has two possible sources: true incidence may be lower than
 in the neighbouring countries whose rates were borrowed, or many people with
 lymphoma are never diagnosed. Our data cannot separate these, but either
 answer matters. If the gap is mostly undiagnosed disease, two thirds of
-Eritreans with lymphoma never receive a diagnosis. GLOBOCAN uses borrowed
+Eritreans with lymphoma never receive a diagnosis. Earlier NHL-based studies
+of colorectal cancer and leukaemia also found low rates and judged them to be
+underestimates \cite{medhin2019crc,abraha2025leukemia}. GLOBOCAN uses borrowed
 rates because local data are missing \cite{bray2022ssa}; these records show
 that pathology data can provide at least a lower bound.
 
@@ -733,9 +747,11 @@ laboratory data in settings where capacity is changing.
 The body map describes the sample, not the disease. The probable fall in
 deep-node samples fits a change in sampling more than a change in biology:
 deep nodes need imaging and surgery or a core biopsy, while neck nodes can be
-needled in clinic, and FNA expanded after 2021. Some cases that would once
+needled in clinic, and FNA expanded after 2021. FNA is fast and cheap, but its value for
+lymphoma varies by subtype \cite{fitzpatrick2024smallbiopsy}. Some cases that would once
 have been coded by a deep node may now fall under ``multiple lymph-node
-sites''. Our evidence for later presentation is weak. Markers of extent on
+sites''. Late presentation is common across the region \cite{baissa2025scoping}, but
+our evidence for a change towards later presentation is weak. Markers of extent on
 request forms tracked documentation, not disease. Recorded symptom duration
 was longer in 2021--2023 than before (ratio of medians 1.6; 1.0 to 2.5) and not
 clearly different in 2024--2025, consistent with delay during COVID-19
@@ -744,12 +760,15 @@ restrictions (Supplementary Table S5).
 \paragraph{The subtyping gap.}
 Diagnosis at the NHL rests on morphology. Without IHC or flow cytometry, most
 NHL cannot be placed in a WHO category \cite{alaggio2022who}, and treatment
-cannot follow subtype. More pathologists brought more grading, which needs
+cannot follow subtype. In our data, 64\% of all NHLs had no specific subtype, and 76\% of NHL and
+unspecified lymphoma in 2024--2025, against 58\% of NHLs in population-based
+registries across sub-Saharan Africa \cite{mezger2023nhl}. More pathologists brought more grading, which needs
 only morphology, but no more subtyping, which needs IHC. Expert review of lymphoma
 diagnosis in sub-Saharan centres has made the same case for IHC as the basis
 of classification \cite{naresh2011africa}. A basic IHC panel at the NHL, with a formal
 referral pathway for flow cytometry and a record of results from abroad,
-would be the single largest step for lymphoma care in Eritrea. Pathology
+would be the single largest step for lymphoma care in Eritrea. Telepathology
+and partnerships are practical routes to this \cite{sayed2018palm}. Pathology
 staffing is the strongest predictor of diagnostic capacity across Africa
 \cite{nelson2016pathology}, and the residency programme shows that Eritrea
 can grow it.
@@ -767,8 +786,11 @@ that the step is needed. We have released all code so that others can apply
 the same steps to their own laboratory records.
 
 \paragraph{Limitations.}
-This is one laboratory. It is the only one in Eritrea, but people diagnosed
-abroad or never biopsied are missed, and that gap may itself have changed.
+This is one laboratory. It is the only pathology service in Eritrea, but
+people diagnosed abroad or never biopsied are missed, and that gap may itself
+have changed. An earlier study also drew on records at Orotta and Sembel
+hospitals \cite{medhin2020prostate}, so a few diagnoses may have been made
+outside the NHL.
 Every recording change coincides with an era, so ``more found'' and ``more
 disease'' cannot be fully separated; our steps absorb any true change that
 happened at the same time. We had no IHC review, HIV status, stage, treatment
