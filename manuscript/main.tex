@@ -13,7 +13,11 @@
 \usepackage{setspace}
 \usepackage{lineno}
 \usepackage[numbers,sort&compress,super]{natbib}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
+\hypersetup{colorlinks=false, pdfborder={0 0 1},
+  citebordercolor={0 0.75 0},  % citations: green boxes
+  linkbordercolor={1 0 0},     % figure, table and section references: red boxes
+  urlbordercolor={0 0.5 1}}
 \usepackage{caption}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.multipart,calc}
@@ -633,8 +637,12 @@ sexes (Supplementary Figure S5).
 Estimated share of cases sampled in each body region, posterior median and
 95\% CrI, for women (left) and men (right), from the categorical model with
 sex, HL vs NHL and P-splines in year and age. Shares are standardised to the
-pooled age, year and type mix, so the two bodies differ only by sex. Paired
-regions are shaded on both sides, and each share is for the region as a whole.
+pooled age, year and type mix, so the two bodies differ only by sex. Each
+region has its own colour, used in every body figure; the bar beside each
+label shows its share, with the whisker for the 95\% CrI. Paired regions are
+coloured on both sides, and each share is for the region as a whole. Node
+groups are drawn larger than life so they can be seen; other organs, skin and
+soft tissue are shown as the band around the body outline.
 Deep nodes are mediastinal plus abdominal or mesenteric nodes; fluid is
 pleural or peritoneal effusion. Knee (popliteal) nodes are grey: no case was
 sampled there. Excludes ``multiple lymph-node sites'' (coded only from 2021)
@@ -662,7 +670,7 @@ Estimated share of cases sampled in each region by year: posterior median
 (line) and 95\% CrI (band) from the categorical model, standardised to the
 pooled age, sex and type mix. Points are observed shares in four-year blocks,
 with area proportional to the number of cases. The small body in each panel
-marks the region. Y-axis scales differ between panels. Curves are least
+marks the region in the same colour as Figure~\ref{fig:body}. Y-axis scales differ between panels. Curves are least
 certain at 2010 and 2025, the edges of the data. $n=325$.}
 \label{fig:bodytime}
 \end{figure}

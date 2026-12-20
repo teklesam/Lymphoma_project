@@ -73,49 +73,70 @@ lab_pos <- tribble(~region, ~lx, ~ly, ~hj,
   "Deep nodes (chest/abdomen)", -2.35, 8.45, 1, "Serous effusion", -2.35, 6.75, 1, "Extranodal: GI", -2.35, 5.25, 1,
   "Extranodal: other organs/skin", 2.35, 2.55, 0)
 REG_ORDER <- c("Extranodal: other organs/skin", "Serous effusion", "Extranodal: GI", "Deep nodes (chest/abdomen)", "Axillary nodes", "Inguinal nodes", "Head & neck nodes")
-FILL <- scale_fill_viridis_c(option = "rocket", direction = -1, begin = .08, end = .85, limits = c(0, .62), labels = percent, aesthetics = c("fill", "colour"),
-                             name = "Estimated share of cases sampled in this region (median; 95% credible interval in labels)")
+# One colour per region (Okabe-Ito based, colour-blind safe), used in every body figure. The share is shown
+# as a bar with its 95% credible interval next to each label, not as a colour gradient.
+REG_COL <- c("Head & neck nodes" = "#D55E00", "Axillary nodes" = "#0072B2", "Inguinal nodes" = "#009E73",
+             "Deep nodes (chest/abdomen)" = "#CC79A7", "Extranodal: GI" = "#E69F00", "Serous effusion" = "#56B4E9",
+             "Extranodal: other organs/skin" = "#7A6A00")
+# Enlarge small node shapes about their own centre so they are visible at print size
+enlarge <- function(d, k) d %>% group_by(group) %>% mutate(x = mean(x) + k * (x - mean(x)), y = mean(y) + k * (y - mean(y))) %>% ungroup()
+regions_big <- function(sex_sel) { r <- anat_regions(sex_sel)
+  k <- c("Head & neck nodes" = 1.6, "Deep nodes (chest/abdomen)" = 1.6, "Axillary nodes" = 1.25)
+  big <- r$region %in% names(k)
+  bind_rows(r[!big, ], bind_rows(lapply(names(k), function(g) enlarge(r[r$region == g, ], k[[g]])))) }
 draw_body <- function(sex_sel) {
   s <- sx %>% filter(sex == sex_sel)
-  b <- anat_base(sex_sel); r <- anat_regions(sex_sel) %>% left_join(s %>% select(region, med), by = "region")
+  b <- anat_base(sex_sel); r <- regions_big(sex_sel)
   an <- anat_anchor(sex_sel) %>% left_join(s, by = "region") %>%
-    mutate(lx = if_else(side > 0, 122, -16), ly = c("Head & neck nodes" = 14, "Axillary nodes" = 44, "Inguinal nodes" = 96,
-                                                      "Deep nodes (chest/abdomen)" = 30, "Serous effusion" = 60, "Extranodal: GI" = 86,
-                                                      "Extranodal: other organs/skin" = 135)[region],
-           txt = paste0(gsub("\n", " ", region_short[region]), "\n", pc(med, lo, hi)))
+    mutate(lx = if_else(side > 0, 122, -16), ly = c("Head & neck nodes" = 10, "Axillary nodes" = 42, "Inguinal nodes" = 94,
+                                                      "Deep nodes (chest/abdomen)" = 26, "Serous effusion" = 58, "Extranodal: GI" = 86,
+                                                      "Extranodal: other organs/skin" = 132)[region],
+           name = gsub("\n", " ", region_short[region]), val = pc(med, lo, hi))
+  BW <- 100   # bar units per 100% share
+  bars <- an %>% mutate(y0 = -(ly + 11), x0 = lx, xm = lx + side * med * BW, xl = lx + side * lo * BW, xh = lx + side * hi * BW, xt = lx + side * .6 * BW)
   N <- s$N[1]
   ggplot() +
-    geom_polygon(data = b$fill, aes(x, -y, group = group), fill = "grey97") +
-    geom_path(data = r %>% filter(region == "Extranodal: other organs/skin"), aes(x, -y, group = group, colour = med), linewidth = 2.4, lineend = "round") +
-    geom_polygon(data = r %>% filter(region == "Serous effusion"), aes(x, -y, group = group, fill = med), colour = NA) +
-    geom_polygon(data = anat_context(sex_sel), aes(x, -y, group = group), fill = "grey88", colour = "grey65", linewidth = .1) +
-    geom_polygon(data = r %>% filter(region == "popliteal"), aes(x, -y, group = group), fill = "grey80", colour = "grey55", linewidth = .1) +
-    geom_polygon(data = r %>% filter(!region %in% c("Extranodal: other organs/skin", "Serous effusion", "popliteal")),
-                 aes(x, -y, group = group, fill = med), colour = "grey15", linewidth = .15) +
-    geom_path(data = b$outline, aes(x, -y, group = group), colour = "grey25", linewidth = .2) +
-    geom_segment(data = an, aes(x = x, y = -y, xend = lx - 1.5 * side, yend = -ly), colour = "grey35", linewidth = .3) +
-    geom_point(data = an, aes(x, -y), size = .6, colour = "grey15") +
-    geom_text(data = an, aes(lx, -ly, label = txt, hjust = if_else(side > 0, 0, 1)), size = 2.7, lineheight = .9) +
-    annotate("text", x = 53, y = 12, label = sprintf("%s (n = %d)", SEX_LAB[sex_sel], N), fontface = "bold", size = 3.8) +
-    FILL + guides(colour = "none") +
-    coord_fixed(xlim = c(-88, 192), ylim = c(-197, 16), clip = "off") + theme_void(base_size = 10) +
-    theme(legend.position = "bottom", legend.key.width = unit(1.8, "cm"), legend.title = element_text(size = 8), legend.title.position = "top")
+    geom_polygon(data = b$fill, aes(x, -y, group = group), fill = "grey93") +
+    geom_path(data = r %>% filter(region == "Extranodal: other organs/skin"), aes(x, -y, group = group), colour = REG_COL[["Extranodal: other organs/skin"]],
+              linewidth = 1.3, alpha = .85) +
+    geom_polygon(data = r %>% filter(region == "Serous effusion"), aes(x, -y, group = group), fill = REG_COL[["Serous effusion"]], colour = NA) +
+    geom_polygon(data = anat_context(sex_sel) %>% enlarge(.93), aes(x, -y, group = group), fill = "grey84", colour = NA) +
+    geom_path(data = b$outline, aes(x, -y, group = group), colour = "grey55", linewidth = .15) +
+    geom_polygon(data = r %>% filter(region == "popliteal"), aes(x, -y, group = group), fill = "grey75", colour = NA) +
+    geom_polygon(data = r %>% filter(!region %in% c("Extranodal: other organs/skin", "Serous effusion", "popliteal")), aes(x, -y, group = group, fill = region),
+                 colour = "white", linewidth = .25) +
+    geom_segment(data = an, aes(x = x, y = -y, xend = lx - 2 * side, yend = -ly - 3, colour = region), linewidth = .4) +
+    geom_point(data = an, aes(x, -y, colour = region), size = 1.1) +
+    geom_text(data = an, aes(lx, -ly, label = name, colour = region, hjust = if_else(side > 0, 0, 1)), size = 2.8, fontface = "bold", vjust = 0) +
+    geom_text(data = an, aes(lx, -ly - 1.5, label = val, hjust = if_else(side > 0, 0, 1)), size = 2.8, vjust = 1, colour = "grey20") +
+    geom_segment(data = bars, aes(x = x0, xend = xt, y = y0, yend = y0), colour = "grey90", linewidth = 2.6) +
+    geom_segment(data = bars, aes(x = x0, xend = xm, y = y0, yend = y0, colour = region), linewidth = 2.6) +
+    geom_errorbarh(data = bars, aes(xmin = pmin(xl, xh), xmax = pmax(xl, xh), y = y0), height = 3, colour = "grey15", linewidth = .35) +
+    annotate("text", x = 53, y = 10, label = sprintf("%s (n = %d)", SEX_LAB[sex_sel], N), fontface = "bold", size = 4.2) +
+    scale_fill_manual(values = REG_COL, guide = "none") + scale_colour_manual(values = REG_COL, guide = "none") +
+    coord_fixed(xlim = c(-84, 196), ylim = c(-197, 18), clip = "off") + theme_void(base_size = 10)
 }
-p4 <- draw_body("Female") + draw_body("Male") + plot_layout(guides = "collect") & theme(legend.position = "bottom")
-save_fig(p4, "fig4_bodymap_women_men", 12, 6.6)
+key_bar <- ggplot() + annotate("segment", x = 0, xend = 60, y = 0, yend = 0, colour = "grey90", linewidth = 2.6) +
+  annotate("segment", x = 0, xend = 40, y = 0, yend = 0, colour = "grey45", linewidth = 2.6) +
+  annotate("errorbarh", xmin = 32, xmax = 48, y = 0, height = .5, colour = "grey15", linewidth = .35) +
+  annotate("text", x = c(0, 20, 40, 60), y = -.9, label = c("0%", "20%", "40%", "60%"), size = 2.6, colour = "grey30") +
+  annotate("text", x = 64, y = 0, hjust = 0, size = 2.8, label = "Bar = estimated share of cases sampled in the region; whisker = 95% credible interval") +
+  coord_cartesian(xlim = c(-2, 160), ylim = c(-1.5, 1)) + theme_void()
+p4 <- (draw_body("Female") | draw_body("Male")) / key_bar + plot_layout(heights = c(1, .05))
+save_fig(p4, "fig4_bodymap_women_men", 12.5, 6.2)
 
-# Mini body icon with one region highlighted (for small multiples)
-MINI <- list(b = anat_base("Male"), r = anat_regions("Male"), cx = anat_context("Male"))
+# Mini body icon with one region highlighted in its own colour (for small multiples)
+MINI <- list(b = anat_base("Male"), r = regions_big("Male") %>% { nd <- .$region %in% c("Head & neck nodes", "Axillary nodes", "Inguinal nodes", "Deep nodes (chest/abdomen)", "Serous effusion"); bind_rows(.[!nd, ], enlarge(.[nd, ], 1.5)) }, cx = anat_context("Male"))
 mini_body <- function(reg) {
-  r <- MINI$r %>% mutate(on = region == reg)
-  ggplot() + geom_polygon(data = MINI$b$fill, aes(x, -y, group = group), fill = "grey96") +
+  r <- MINI$r %>% mutate(on = region == reg); col <- REG_COL[[reg]]
+  ggplot() + geom_polygon(data = MINI$b$fill, aes(x, -y, group = group), fill = "grey90") +
     geom_path(data = r %>% filter(region == "Extranodal: other organs/skin"), aes(x, -y, group = group),
-              colour = if (reg == "Extranodal: other organs/skin") OI[["vermillion"]] else NA, linewidth = .8) +
+              colour = if (reg == "Extranodal: other organs/skin") col else NA, linewidth = 1.1) +
     geom_polygon(data = r %>% filter(region == "Serous effusion"), aes(x, -y, group = group, fill = on)) +
-    geom_polygon(data = MINI$cx, aes(x, -y, group = group), fill = "grey90", colour = NA) +
+    geom_polygon(data = MINI$cx %>% enlarge(.93), aes(x, -y, group = group), fill = "grey86", colour = NA) +
     geom_polygon(data = r %>% filter(!region %in% c("Extranodal: other organs/skin", "Serous effusion", "popliteal")), aes(x, -y, group = group, fill = on)) +
     geom_path(data = MINI$b$outline, aes(x, -y, group = group), colour = "grey55", linewidth = .1) +
-    scale_fill_manual(values = c(`FALSE` = "grey80", `TRUE` = OI[["vermillion"]]), guide = "none") +
+    scale_fill_manual(values = c(`FALSE` = "grey80", `TRUE` = col), guide = "none") +
     coord_fixed(xlim = c(0, 106), ylim = c(-195, 0)) + theme_void()
 }
 small_multiples <- function(df, xvar, xlab, xbreaks, colour_by = NULL, obs = NULL) {
@@ -123,15 +144,15 @@ small_multiples <- function(df, xvar, xlab, xbreaks, colour_by = NULL, obs = NUL
   plots <- map(regs, function(r) {
     dd <- df %>% filter(region == r)
     g <- ggplot(dd, aes(.data[[xvar]], med))
-    if (is.null(colour_by)) g <- g + geom_ribbon(aes(ymin = lo, ymax = hi), fill = OI["blue"], alpha = .2) + geom_line(colour = OI["blue"], linewidth = .8)
+    if (is.null(colour_by)) g <- g + geom_ribbon(aes(ymin = lo, ymax = hi), fill = REG_COL[[r]], alpha = .22) + geom_line(colour = REG_COL[[r]], linewidth = .9)
     else g <- g + geom_ribbon(aes(ymin = lo, ymax = hi, fill = .data[[colour_by]]), alpha = .15) + geom_line(aes(colour = .data[[colour_by]]), linewidth = .8) +
       scale_colour_manual(values = SEX_COL, labels = SEX_LAB, name = NULL) + scale_fill_manual(values = SEX_COL, labels = SEX_LAB, name = NULL)
     if (!is.null(obs)) g <- g + geom_point(data = obs %>% filter(region == r), aes(mid, obs, size = N), colour = "grey15", alpha = .75) +
       scale_size_area(max_size = 3, name = "Observed share, 4-year blocks (point area = cases)", breaks = c(50, 100))
-    g <- g + scale_y_continuous(labels = percent, limits = c(0, NA), expand = expansion(c(0, .45))) +
+    g <- g + scale_y_continuous(labels = percent, limits = c(0, NA), expand = expansion(c(0, .75))) +
       scale_x_continuous(breaks = xbreaks) + labs(x = xlab, y = NULL, subtitle = gsub("\n", " ", region_short[r])) +
-      theme_pub() + theme(plot.subtitle = element_text(face = "bold", size = 9), axis.text = element_text(size = 7.5))
-    g + inset_element(mini_body(r), left = .78, bottom = .6, right = 1.02, top = 1.06, align_to = "panel")
+      theme_pub() + theme(plot.subtitle = element_text(face = "bold", size = 9, colour = REG_COL[[r]]), axis.text = element_text(size = 7.5))
+    g + inset_element(mini_body(r), left = .74, bottom = .5, right = 1.04, top = 1.1, align_to = "panel")
   })
   wrap_plots(plots, ncol = 4) + plot_layout(guides = "collect") & theme(legend.position = "bottom")
 }

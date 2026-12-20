@@ -9,7 +9,11 @@
 \usepackage{xcolor}
 \usepackage{setspace}
 \usepackage[numbers]{natbib}
-\usepackage[hidelinks]{hyperref}
+\usepackage{hyperref}
+\hypersetup{colorlinks=false, pdfborder={0 0 1},
+  citebordercolor={0 0.75 0},  % citations: green boxes
+  linkbordercolor={1 0 0},     % figure, table and section references: red boxes
+  urlbordercolor={0 0.5 1}}
 \usepackage{caption}
 \captionsetup{font=small,labelfont=bf}
 \graphicspath{{figures/}}
@@ -213,7 +217,7 @@ y-axis scales.}
 \centering
 \includegraphics[width=0.9\textwidth]{fig6_bodymap_by_age_sex.png}
 \caption{\textbf{With age, axillary and inguinal nodes become more common and head and neck nodes slightly less, similarly in women and men.}
-Share of cases sampled in each region by age, for women (purple) and men
+Share of cases sampled in each region by age, for women (pink) and men
 (blue): posterior median and 95\% CrI from the categorical model, standardised
 to the pooled year and type mix. $n=325$.}
 \end{figure}
